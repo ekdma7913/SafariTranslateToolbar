@@ -39,7 +39,8 @@ Safari does not provide a public extension API for starting its built-in Apple t
 - It does not read `AXValue`, which could expose page input values.
 - It does not write search results to disk or send them over a network.
 - It does not read or store webpage content.
-- It briefly checks the native menu after toggling, reports the state, and exits.
+- It checks the native menu state after toggling (normally without reopening the
+  menu), reports the state, and exits.
 
 Menu dismissal first uses the menu's Accessibility cancel action. Its Escape fallback targets only the Safari process while Safari is frontmost.
 
@@ -59,6 +60,11 @@ The optional command-line `--diagnose` mode prints only the app version, macOS m
 Release checks fail if `AXValue`, network/file/clipboard APIs, extension permissions, or required localization resources change unexpectedly.
 
 ## Pre-publication reviews
+
+The v1.2.2 source and Git author/committer metadata passed the source audit on
+November 30, 2026, and the executables and text resources in the notarized DMG
+contained no home-directory paths or personal email addresses. No new permissions or
+data access were added. See [1.2.2 validation](TOGGLE.md).
 
 The v1.2.1 source, Git author/committer metadata, and notarized DMG contents were
 rechecked on September 19, 2026. The review found no unnecessary personal paths,

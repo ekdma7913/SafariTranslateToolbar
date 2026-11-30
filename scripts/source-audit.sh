@@ -114,6 +114,7 @@ for document in \
     docs/RELEASE_NOTES_1.1.1.md docs/RELEASE_NOTES_1.1.1.ko.md \
     docs/RELEASE_NOTES_1.2.0.md docs/RELEASE_NOTES_1.2.0.ko.md \
     docs/RELEASE_NOTES_1.2.1.md docs/RELEASE_NOTES_1.2.1.ko.md \
+    docs/RELEASE_NOTES_1.2.2.md docs/RELEASE_NOTES_1.2.2.ko.md \
     DMG_INSTALL.txt DMG_INSTALL.ko.txt
 do
     [[ -s "${ROOT_DIR}/${document}" ]] || fail "영어/한국어 문서가 없습니다: ${document}"

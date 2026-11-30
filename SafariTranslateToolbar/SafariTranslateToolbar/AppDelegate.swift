@@ -121,6 +121,15 @@ nonisolated enum TranslationTogglePolicy {
         guard let originalEnabled, originalEnabled == expectedTranslated else { return "unknown" }
         return originalEnabled ? "translated" : "original"
     }
+
+    // A closed menu can still report the enabled bit from before the command.
+    // It may confirm only a value that differs from the one read while the
+    // menu was open, so a stale read stays "unknown" instead of confirming.
+    static func closedMenuCanConfirm(
+        previousOriginalEnabled: Bool?, expectedTranslated: Bool
+    ) -> Bool {
+        (previousOriginalEnabled == true) != expectedTranslated
+    }
 }
 
 nonisolated enum SafariChromeTraversal {
@@ -289,6 +298,9 @@ private enum TranslationResult {
 
 private final class SafariTranslator {
     private let safariBundleIdentifier = "com.apple.Safari"
+    // Safari 27 updated the closed View Original item 1.1–2.9 s after the
+    // command in testing; allow margin before reopening the menu.
+    private let closedMenuConfirmationSeconds = 4.0
     private let toolbarRoles = Set([
         kAXToolbarRole as String,
     ])
@@ -428,9 +440,10 @@ private final class SafariTranslator {
             of: viewMenuItem, maximumDepth: 8
         )
         let originalItem = originalCommand(in: menuElements)
-        let restoreOriginal = TranslationTogglePolicy.shouldRestoreOriginal(enabled: originalItem.flatMap {
+        let originalEnabled = originalItem.flatMap {
             AccessibilityTree.bool($0, attribute: kAXEnabledAttribute as CFString)
-        })
+        }
+        let restoreOriginal = TranslationTogglePolicy.shouldRestoreOriginal(enabled: originalEnabled)
 
         // Safari 27 exposes TranslationMenu below a submenu item. Explicitly
         // open its parent before pressing a language command; a hidden item
@@ -454,7 +467,12 @@ private final class SafariTranslator {
                 dismissOpenMenu(viewMenuItem)
                 return .automationFailed
             }
-            return .commandInvoked(state: confirmState(in: application, translated: false))
+            return .commandInvoked(state: confirmState(
+                in: application, translated: false,
+                closedMenuReadAllowed: TranslationTogglePolicy.closedMenuCanConfirm(
+                    previousOriginalEnabled: originalEnabled, expectedTranslated: false
+                )
+            ))
         }
 
         guard let translationItem = AccessibilityTree.bestElement(
@@ -469,7 +487,12 @@ private final class SafariTranslator {
         }
 
         if press(translationItem) {
-            return .commandInvoked(state: confirmState(in: application, translated: true))
+            return .commandInvoked(state: confirmState(
+                in: application, translated: true,
+                closedMenuReadAllowed: TranslationTogglePolicy.closedMenuCanConfirm(
+                    previousOriginalEnabled: originalEnabled, expectedTranslated: true
+                )
+            ))
         }
 
         dismissOpenMenu(viewMenuItem)
@@ -491,38 +514,65 @@ private final class SafariTranslator {
 
     // AXPress only acknowledges a command. Read Safari's native menu afterward
     // before lighting the badge; never infer success from a click count.
-    private func confirmState(in application: AXUIElement, translated: Bool) -> String {
+    //
+    // `closedMenuReadAllowed` polls the closed View menu first, so the menu
+    // does not visibly open a second time. See closedMenuCanConfirm for when a
+    // closed read is trustworthy. The menu is reopened only if that polling
+    // does not confirm, or when the earlier state is unknown (toolbar path).
+    private func confirmState(
+        in application: AXUIElement,
+        translated: Bool,
+        closedMenuReadAllowed: Bool = false
+    ) -> String {
         guard let initialWindow = AccessibilityTree.element(
             application, attribute: kAXFocusedWindowAttribute as CFString
-        ) else { return "unknown" }
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
-        guard let currentWindow = AccessibilityTree.element(
-            application, attribute: kAXFocusedWindowAttribute as CFString
-        ), CFEqual(initialWindow, currentWindow),
+        ),
         let menuBar = AccessibilityTree.element(application, attribute: kAXMenuBarAttribute as CFString),
         let viewMenu = AccessibilityTree.children(of: menuBar).first(where: {
             AccessibilityTree.string($0, attribute: kAXIdentifierAttribute as CFString) == "SafariViewMenu"
                 || viewMenuTitles.contains(
                     AccessibilityTree.string($0, attribute: kAXTitleAttribute as CFString) ?? ""
                 )
-        }), press(viewMenu) else { return "unknown" }
+        }) else { return "unknown" }
+
+        let closedDeadline = ProcessInfo.processInfo.systemUptime
+            + (closedMenuReadAllowed ? closedMenuConfirmationSeconds : 0.5)
+        repeat {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+            guard closedMenuReadAllowed else { continue }
+            guard isFocused(initialWindow, in: application) else { return "unknown" }
+            let state = confirmedState(under: viewMenu, translated: translated)
+            if state != "unknown" { return state }
+        } while ProcessInfo.processInfo.systemUptime < closedDeadline
+
+        guard isFocused(initialWindow, in: application), press(viewMenu) else { return "unknown" }
         defer { dismissOpenMenu(viewMenu) }
         let deadline = ProcessInfo.processInfo.systemUptime + 2
         repeat {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.15))
-            guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == safariBundleIdentifier,
-                  let window = AccessibilityTree.element(application, attribute: kAXFocusedWindowAttribute as CFString),
-                  CFEqual(initialWindow, window) else { return "unknown" }
-            let elements = AccessibilityTree.descendants(of: viewMenu, maximumDepth: 8)
-            let enabled = originalCommand(in: elements).flatMap {
-                AccessibilityTree.bool($0, attribute: kAXEnabledAttribute as CFString)
-            }
-            let state = TranslationTogglePolicy.confirmedState(
-                originalEnabled: enabled, expectedTranslated: translated
-            )
+            guard isFocused(initialWindow, in: application) else { return "unknown" }
+            let state = confirmedState(under: viewMenu, translated: translated)
             if state != "unknown" { return state }
         } while ProcessInfo.processInfo.systemUptime < deadline
         return "unknown"
+    }
+
+    private func isFocused(_ window: AXUIElement, in application: AXUIElement) -> Bool {
+        guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == safariBundleIdentifier,
+              let current = AccessibilityTree.element(
+                  application, attribute: kAXFocusedWindowAttribute as CFString
+              ) else { return false }
+        return CFEqual(window, current)
+    }
+
+    private func confirmedState(under viewMenu: AXUIElement, translated: Bool) -> String {
+        let elements = AccessibilityTree.descendants(of: viewMenu, maximumDepth: 8)
+        let enabled = originalCommand(in: elements).flatMap {
+            AccessibilityTree.bool($0, attribute: kAXEnabledAttribute as CFString)
+        }
+        return TranslationTogglePolicy.confirmedState(
+            originalEnabled: enabled, expectedTranslated: translated
+        )
     }
 
     private func pressTranslationCommandInOpenControl(

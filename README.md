@@ -8,7 +8,7 @@ A macOS app and Safari Web Extension that runs Safari's **built-in Apple transla
 
 - App: `com.team95788x96a7.safari-translate-toolbar`
 - Extension: `com.team95788x96a7.safari-translate-toolbar.Extension`
-- Source version: `1.2.1 (6)`; see GitHub Releases for published binaries
+- Source version: `1.2.2 (7)`; see GitHub Releases for published binaries
 - Languages: English and Korean
 - Minimum macOS: 13.0
 - Architectures: Apple Silicon `arm64` and Intel `x86_64`
@@ -21,7 +21,7 @@ Keep the app and extension bundle identifiers and Team ID stable after publishin
 Download the latest `SafariTranslateToolbar-version.dmg` from [GitHub Releases](https://github.com/ekdma7913/SafariTranslateToolbar/releases/latest). The matching `.sha256` file can verify download integrity.
 
 ```sh
-shasum -a 256 -c SafariTranslateToolbar-1.2.1.dmg.sha256
+shasum -a 256 -c SafariTranslateToolbar-1.2.2.dmg.sha256
 ```
 
 ## Language support
@@ -89,7 +89,7 @@ Requirements:
 ./scripts/test.sh
 ./scripts/release.sh
 ./scripts/configure-notary.sh
-./scripts/notarize.sh dist/SafariTranslateToolbar-1.2.1.dmg
+./scripts/notarize.sh dist/SafariTranslateToolbar-1.2.2.dmg
 ```
 
 Use `./scripts/release.sh --notarize` to build and notarize in one command. Enter Apple credentials only in Apple's interactive `notarytool` prompt; never store them in the project.

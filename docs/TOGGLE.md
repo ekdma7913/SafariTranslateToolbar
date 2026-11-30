@@ -6,7 +6,10 @@
 
 - An enabled native View Original command selects restoration; otherwise the
   app selects a translation language. The icon never decides the action.
-- The app briefly rechecks the native menu after invoking the command. Only the
+- After invoking the command, the app reads the closed native menu for up to four
+  seconds and accepts only a value that changed from the one read before the
+  command, so the menu does not visibly open a second time. If that does not
+  confirm, it reopens the menu briefly as before. Only the
   expected translated state shows a circled checkmark. Pending requests use an
   hourglass; original and unconfirmed states use the default icon, with distinct
   tooltip text. Version 1.2.1 removes all text badges, including legacy badges left
@@ -30,6 +33,25 @@ Swift tests cover original-command matching, toggle decisions, confirmation, and
 web-content pruning. Mocked JavaScript tests cover reply correlation, timeouts,
 failed delivery, rapid clicks, navigation, tab/window changes, background lifecycle,
 badge-free rendering, and absence of URL/title access.
+
+### 1.2.2 closed-menu confirmation
+
+The toggle, icons, and native messaging protocol are unchanged. A Swift test asserts
+that a closed-menu read may confirm only a change from the value read before the
+command. On November 30, 2026, on macOS 27 with Safari 27 and Apple Silicon, a
+locally signed build of the same confirmation code toggled `https://example.com`
+eight times (translate and restore alternately). Every result was confirmed from
+the closed menu 1.1–2.9 seconds after the command, and the menu was never reopened.
+Version 1.2.2 (7) was signed and notarized the same day. Nine Swift and eleven
+JavaScript tests, source audit, signed app/DMG checks, and Gatekeeper passed. The
+notarized app then replaced 1.2.1 in Applications, with the previous app backed up;
+Accessibility trust and extension registration remained intact. Two clicks of the
+real toolbar button translated an English page and restored it. A window-list
+monitor recorded one Safari menu appearance per click, and the checkmark and
+default icons were confirmed by eye, not by screenshot. The manual-test gaps listed
+below still apply. See [1.2.2 release notes](RELEASE_NOTES_1.2.2.md).
+
+DMG SHA-256: `4377f6ef35f6ce5ec446e3c8db2b1568b325d04e6840261caabb2ee94b8af4ca`.
 
 ### 1.2.1 icon-only update
 
