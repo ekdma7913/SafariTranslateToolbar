@@ -39,7 +39,8 @@ Safari does not provide a public extension API for starting its built-in Apple t
 - It does not read `AXValue`, which could expose page input values.
 - It does not write search results to disk or send them over a network.
 - It does not read or store webpage content.
-- It briefly checks the native menu after toggling, reports the state, and exits.
+- It checks the native menu state after toggling (normally without reopening the
+  menu), reports the state, and exits.
 
 Menu dismissal first uses the menu's Accessibility cancel action. Its Escape fallback targets only the Safari process while Safari is frontmost.
 

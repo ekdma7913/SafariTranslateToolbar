@@ -13,6 +13,18 @@ nonisolated final class TranslationRegressionTests: XCTestCase {
         }
     }
 
+    func testClosedMenuConfirmsOnlyAChangeFromThePreviousRead() {
+        // Translating: View Original was off or absent, and must turn on.
+        XCTAssertTrue(TranslationTogglePolicy.closedMenuCanConfirm(previousOriginalEnabled: false, expectedTranslated: true))
+        XCTAssertTrue(TranslationTogglePolicy.closedMenuCanConfirm(previousOriginalEnabled: nil, expectedTranslated: true))
+        // Restoring: View Original was on, and must turn off.
+        XCTAssertTrue(TranslationTogglePolicy.closedMenuCanConfirm(previousOriginalEnabled: true, expectedTranslated: false))
+        // A stale closed read would equal the expected value; require the open menu.
+        XCTAssertFalse(TranslationTogglePolicy.closedMenuCanConfirm(previousOriginalEnabled: true, expectedTranslated: true))
+        XCTAssertFalse(TranslationTogglePolicy.closedMenuCanConfirm(previousOriginalEnabled: false, expectedTranslated: false))
+        XCTAssertFalse(TranslationTogglePolicy.closedMenuCanConfirm(previousOriginalEnabled: nil, expectedTranslated: false))
+    }
+
     func testOriginalCommandUsesIdentifierAndExactLocalizedFallback() {
         XCTAssertEqual(TranslationMatcher.originalScore("任意", identifier: "ViewOriginalTranslation"), 120)
         for label in ["View Original", "Show Original", "원본 보기", "原文を表示", "显示原文"] {

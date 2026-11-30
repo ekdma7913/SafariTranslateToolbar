@@ -6,7 +6,10 @@
 
 - An enabled native View Original command selects restoration; otherwise the
   app selects a translation language. The icon never decides the action.
-- The app briefly rechecks the native menu after invoking the command. Only the
+- After invoking the command, the app reads the closed native menu for up to four
+  seconds and accepts only a value that changed from the one read before the
+  command, so the menu does not visibly open a second time. If that does not
+  confirm, it reopens the menu briefly as before. Only the
   expected translated state shows a circled checkmark. Pending requests use an
   hourglass; original and unconfirmed states use the default icon, with distinct
   tooltip text. Version 1.2.1 removes all text badges, including legacy badges left
