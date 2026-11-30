@@ -8,7 +8,7 @@ Safari 주소창 옆 도구 막대 버튼으로 Safari의 **기존 Apple 번역 
 
 - 앱: `com.team95788x96a7.safari-translate-toolbar`
 - 확장: `com.team95788x96a7.safari-translate-toolbar.Extension`
-- 소스 버전: `1.2.1 (6)`; 공개 배포 파일은 GitHub Releases 참고
+- 소스 버전: `1.2.2 (7)`; 공개 배포 파일은 GitHub Releases 참고
 - 지원 언어: 영어, 한국어
 - 최소 macOS: 13.0
 - 아키텍처: Apple Silicon `arm64` + Intel `x86_64`
@@ -21,7 +21,7 @@ Safari 주소창 옆 도구 막대 버튼으로 Safari의 **기존 Apple 번역 
 일반 사용자는 [GitHub Releases](https://github.com/ekdma7913/SafariTranslateToolbar/releases/latest)에서 최신 `SafariTranslateToolbar-버전.dmg`를 다운로드합니다. 같은 릴리스의 `.sha256` 파일로 무결성을 확인할 수 있습니다.
 
 ```sh
-shasum -a 256 -c SafariTranslateToolbar-1.2.1.dmg.sha256
+shasum -a 256 -c SafariTranslateToolbar-1.2.2.dmg.sha256
 ```
 
 ## 언어 지원
@@ -88,7 +88,7 @@ Safari에는 확장 프로그램이 내장 Apple 번역을 직접 호출하는 �
 ./scripts/test.sh
 ./scripts/release.sh
 ./scripts/configure-notary.sh
-./scripts/notarize.sh dist/SafariTranslateToolbar-1.2.1.dmg
+./scripts/notarize.sh dist/SafariTranslateToolbar-1.2.2.dmg
 ```
 
 빌드부터 공증까지 한 번에 실행하려면 `./scripts/release.sh --notarize`를 사용합니다. Apple ID와 앱 전용 암호는 `notarytool`의 대화형 프롬프트에만 입력하고 프로젝트에 저장하지 않습니다.
