@@ -44,8 +44,12 @@ eight times (translate and restore alternately). Every result was confirmed from
 the closed menu 1.1–2.9 seconds after the command, and the menu was never reopened.
 Version 1.2.2 (7) was signed and notarized the same day. Nine Swift and eleven
 JavaScript tests, source audit, signed app/DMG checks, and Gatekeeper passed. The
-installed app's real toolbar button and icon changes were not rechecked for this
-version. See [1.2.2 release notes](RELEASE_NOTES_1.2.2.md).
+notarized app then replaced 1.2.1 in Applications, with the previous app backed up;
+Accessibility trust and extension registration remained intact. Two clicks of the
+real toolbar button translated an English page and restored it. A window-list
+monitor recorded one Safari menu appearance per click, and the checkmark and
+default icons were confirmed by eye, not by screenshot. The manual-test gaps listed
+below still apply. See [1.2.2 release notes](RELEASE_NOTES_1.2.2.md).
 
 DMG SHA-256: `4377f6ef35f6ce5ec446e3c8db2b1568b325d04e6840261caabb2ee94b8af4ca`.
 

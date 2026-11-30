@@ -8,7 +8,7 @@
 - The fallback through the address-bar translation button still confirms through the open menu.
 - Add no permissions, page-content access, or data collection. Retain macOS 13+ and universal Apple Silicon/Intel binaries. Build 7 is Developer ID signed and Apple notarized.
 
-Nine Swift and eleven JavaScript tests, source audit, signed app/DMG checks, and Gatekeeper passed. On Korean macOS 27 / Safari 27, a locally signed build of the same confirmation code toggled `https://example.com` eight times; every result was confirmed from the closed menu, 1.1–2.9 seconds after the command.
+Nine Swift and eleven JavaScript tests, source audit, signed app/DMG checks, and Gatekeeper passed. On Korean macOS 27 / Safari 27, a locally signed build of the same confirmation code toggled `https://example.com` eight times; every result was confirmed from the closed menu, 1.1–2.9 seconds after the command. With the notarized app installed, two real toolbar-button clicks translated and restored a page, and Safari's menu appeared once per click.
 
 Download the DMG from this release and replace the app in Applications. Existing installations do not auto-update.
 

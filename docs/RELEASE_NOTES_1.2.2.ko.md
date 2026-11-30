@@ -8,7 +8,7 @@
 - 주소창 번역 버튼을 거치는 대체 경로는 이전처럼 열린 메뉴로 확인합니다.
 - 권한·페이지 본문 접근·데이터 수집을 추가하지 않았습니다. macOS 13 이상과 Apple Silicon·Intel universal 앱을 지원합니다. 빌드 7은 Developer ID 서명과 Apple 공증을 마쳤습니다.
 
-Swift 9개·JavaScript 11개 테스트, 소스 점검, 앱·DMG 서명 및 Gatekeeper 검증을 통과했습니다. 한국어 macOS 27 / Safari 27에서 같은 확인 코드를 로컬 서명한 빌드로 `https://example.com`의 번역을 8회 전환했고, 모두 명령 후 1.1~2.9초에 닫힌 메뉴에서 확인됐습니다.
+Swift 9개·JavaScript 11개 테스트, 소스 점검, 앱·DMG 서명 및 Gatekeeper 검증을 통과했습니다. 한국어 macOS 27 / Safari 27에서 같은 확인 코드를 로컬 서명한 빌드로 `https://example.com`의 번역을 8회 전환했고, 모두 명령 후 1.1~2.9초에 닫힌 메뉴에서 확인됐습니다. 공증된 앱을 설치한 뒤 실제 도구 막대 버튼을 두 번 눌러 번역과 원문 복귀를 확인했고, Safari 메뉴는 클릭마다 한 번씩만 나타났습니다.
 
 이 릴리스의 DMG를 다운로드해 Applications의 앱을 교체하세요. 기존 설치 앱은 자동 업데이트되지 않습니다.
 
