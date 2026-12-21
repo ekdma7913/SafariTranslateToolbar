@@ -5,8 +5,8 @@ Install Safari Translate Toolbar
 3. In Safari Settings > Extensions, enable Safari Translate Button.
 4. If the button is missing, add it using Customize Toolbar in Safari.
 5. On a translatable page, click the button and allow the one-time macOS Accessibility request.
-6. Click again to show the original. A circled checkmark marks confirmed translation; an hourglass means pending. The normal icon returns for the original or an unconfirmed state; hover for details. No text badges are used.
+6. Click again to show the original. A circled checkmark marks confirmed translation; an hourglass means pending or still settling. The normal icon returns for the original or an unconfirmed state; hover for details. No text badges are used.
 
 If permission needs attention, open System Settings > Privacy & Security > Device Control & Data Access (macOS 27), or Accessibility (earlier macOS), and enable SafariTranslateToolbar.
 
-This extension has no standing access to websites. It acts only on the tab where you click its button, covering pictures there so translated picture text shows when you point at them. It does not read page text and does not use network access or analytics.
+This extension has no standing access to websites. It acts only on the tab where you click its button: it covers pictures there so translated picture text shows when you point at them, and offers Safari again the paragraphs it left untranslated around code. Page text is compared and rearranged inside the page only and is sent nowhere. No network access or analytics is used.
