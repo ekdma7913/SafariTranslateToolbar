@@ -11,7 +11,7 @@
 - The app icon and the default toolbar icon now show a globe instead of the letters “A” and “文”, so they no longer suggest particular languages. The checkmark and hourglass icons are unchanged.
 - The toggle and confirmation are unchanged from 1.2.2. Retain macOS 13+ and universal Apple Silicon/Intel binaries. Build 8 is Developer ID signed and Apple notarized.
 
-Nine Swift and twenty-three JavaScript tests, source audit, signed app/DMG checks, and Gatekeeper passed. Before release, on Korean macOS 27.3 / Safari 27, a notarized build of the same scripts was used through the real toolbar button; covering and hover reveal were confirmed by eye.
+Nine Swift and twenty-three JavaScript tests, source audit, signed app/DMG checks, and Gatekeeper passed. On Korean macOS 27.3 / Safari 27, a notarized build of the same scripts was used through the real toolbar button on English Wikipedia: covering, hover reveal, covers on a page reached through a link, and removal on restore were confirmed by eye.
 
 Download the DMG from this release and replace the app in Applications. Existing installations do not auto-update. After updating, restart Safari and turn the extension back on in Safari Settings > Extensions; in testing Safari turned it off after the update.
 

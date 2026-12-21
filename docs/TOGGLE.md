@@ -105,6 +105,41 @@ failed delivery, rapid clicks, navigation, tab/window changes, background lifecy
 badge-free rendering, absence of URL/title access, picture-cover injection, and the
 cover script's placement and hover handling against a DOM stub.
 
+### 1.3.0 picture covers
+
+Version 1.3.0 (8) was signed and notarized on December 21, 2026, on macOS 27.3 with
+Safari 27 and Apple Silicon. Nine Swift and twenty-three JavaScript tests, source
+audit, signed app/DMG checks, and Gatekeeper passed, and the extension resources in
+the DMG matched the source files. The notarized app replaced the pre-release build
+in Applications. Safari turned the extension off after the update to 1.3.0, and the
+maintainer turned it back on.
+
+With a notarized 1.3.0 build of the same scripts, made before the icon change, the
+maintainer reported by eye, without screenshots, on English Wikipedia:
+
+- After translating with the button and following a link to another article, the
+  toolbar icon stayed tinted, pictures were covered, and translated text showed
+  only under the pointer.
+- One click on that page restored the original and removed the covers, and they
+  did not return on later links.
+- Tabs and sites where the button had not been clicked showed no access request or
+  warning.
+
+The released build differs from that one only in its icons: the app icon and the
+default toolbar icon show a globe. The built app icon was checked as an image; how
+the icons look in Safari was not separately recorded.
+
+Earlier the same evening, with the first 1.3.0 build, the maintainer reported
+pages that were translated but not covered, and “translation unavailable” alerts.
+The first was traced to navigation within a site and fixed as above. The alerts
+were not explained: the system log shows the app presenting an alert on 11 of 16
+clicks, the pages involved were not recorded, and the app code that shows the alert
+is unchanged from 1.2.2. The limitations and untested cases listed under
+[picture covers](#picture-covers) still apply. See
+[1.3.0 release notes](RELEASE_NOTES_1.3.0.md).
+
+DMG SHA-256: `23e6befa27ccdd8ae14efaa95d8bf599cd19aa7b5bb344935c11d8beca2b96ad`.
+
 ### 1.2.2 closed-menu confirmation
 
 The toggle, icons, and native messaging protocol are unchanged. A Swift test asserts

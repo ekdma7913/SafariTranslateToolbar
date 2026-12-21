@@ -85,6 +85,12 @@ Release checks fail if `AXValue`, network/file/clipboard APIs, extension permiss
 
 ## Pre-publication reviews
 
+The v1.3.0 source and Git author/committer metadata passed the source audit on
+December 21, 2026, and the executables and text resources in the notarized DMG
+contained no home-directory paths or personal email addresses. This version adds
+the `activeTab` and `scripting` permissions and one session-storage flag, both
+described above. See [1.3.0 validation](TOGGLE.md).
+
 The v1.2.2 source and Git author/committer metadata passed the source audit on
 November 30, 2026, and the executables and text resources in the notarized DMG
 contained no home-directory paths or personal email addresses. No new permissions or
