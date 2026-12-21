@@ -19,6 +19,10 @@
 		B10000000000000000000003 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000023 /* Localizable.strings */; };
 		B10000000000000000000004 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000024 /* InfoPlist.strings */; };
 		B10000000000000000000005 /* _locales in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000019 /* _locales */; };
+		B10000000000000000000006 /* image-covers.js in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000025 /* image-covers.js */; };
+		B10000000000000000000007 /* image-covers-off.js in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000026 /* image-covers-off.js */; };
+		B10000000000000000000008 /* image-covers-on.js in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000027 /* image-covers-on.js */; };
+		B10000000000000000000009 /* image-covers-resume.js in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000028 /* image-covers-resume.js */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -66,6 +70,10 @@
 		B10000000000000000000017 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B10000000000000000000018 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B10000000000000000000019 /* _locales */ = {isa = PBXFileReference; lastKnownFileType = folder; name = _locales; path = Resources/_locales; sourceTree = "<group>"; };
+		B10000000000000000000025 /* image-covers.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "image-covers.js"; path = "Resources/image-covers.js"; sourceTree = "<group>"; };
+		B10000000000000000000026 /* image-covers-off.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "image-covers-off.js"; path = "Resources/image-covers-off.js"; sourceTree = "<group>"; };
+		B10000000000000000000027 /* image-covers-on.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "image-covers-on.js"; path = "Resources/image-covers-on.js"; sourceTree = "<group>"; };
+		B10000000000000000000028 /* image-covers-resume.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "image-covers-resume.js"; path = "Resources/image-covers-resume.js"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +141,10 @@
 			isa = PBXGroup;
 			children = (
 				9A151C98302DE41700C71AC5 /* background.js */,
+				B10000000000000000000025 /* image-covers.js */,
+				B10000000000000000000026 /* image-covers-off.js */,
+				B10000000000000000000027 /* image-covers-on.js */,
+				B10000000000000000000028 /* image-covers-resume.js */,
 				9A151C99302DE41700C71AC5 /* images */,
 				9A151C9A302DE41700C71AC5 /* manifest.json */,
 				B10000000000000000000019 /* _locales */,
@@ -241,6 +253,10 @@
 				9A151C9C302DE41700C71AC5 /* images in Resources */,
 				9A151C9D302DE41700C71AC5 /* manifest.json in Resources */,
 				9A151C9B302DE41700C71AC5 /* background.js in Resources */,
+				B10000000000000000000006 /* image-covers.js in Resources */,
+				B10000000000000000000007 /* image-covers-off.js in Resources */,
+				B10000000000000000000008 /* image-covers-on.js in Resources */,
+				B10000000000000000000009 /* image-covers-resume.js in Resources */,
 				B10000000000000000000003 /* Localizable.strings in Resources */,
 				B10000000000000000000004 /* InfoPlist.strings in Resources */,
 				B10000000000000000000005 /* _locales in Resources */,
@@ -443,7 +459,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "SafariTranslateToolbar Extension/SafariTranslateToolbarExtension.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 95788X96A7;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -457,7 +473,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -480,7 +496,7 @@
 				CODE_SIGN_IDENTITY = "Developer ID Application";
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 95788X96A7;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -494,7 +510,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_CODE_SIGN_FLAGS = "--timestamp";
 				OTHER_LDFLAGS = (
 					"-framework",
@@ -517,7 +533,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 95788X96A7;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -531,7 +547,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -555,7 +571,7 @@
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 95788X96A7;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -569,7 +585,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_CODE_SIGN_FLAGS = "--timestamp";
 				OTHER_LDFLAGS = (
 					"-framework",

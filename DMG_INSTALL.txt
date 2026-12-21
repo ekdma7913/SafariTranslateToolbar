@@ -9,4 +9,4 @@ Install Safari Translate Toolbar
 
 If permission needs attention, open System Settings > Privacy & Security > Device Control & Data Access (macOS 27), or Accessibility (earlier macOS), and enable SafariTranslateToolbar.
 
-This extension has no permission to read webpage content and does not use network access or analytics.
+This extension has no standing access to websites. It acts only on the tab where you click its button, covering pictures there so translated picture text shows when you point at them. It does not read page text and does not use network access or analytics.

@@ -3,7 +3,7 @@
     "default_locale": "en",
     "name": "__MSG_extension_name__",
     "description": "__MSG_extension_description__",
-    "version": "1.2.2",
+    "version": "1.3.0",
     "icons": {
         "48": "images/icon-48.png",
         "96": "images/icon-96.png",
@@ -21,6 +21,8 @@
         "default_icon": "images/toolbar-icon.svg"
     },
     "permissions": [
-        "nativeMessaging"
+        "nativeMessaging",
+        "activeTab",
+        "scripting"
     ]
 }

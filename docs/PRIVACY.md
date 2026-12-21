@@ -12,21 +12,45 @@ The signed app contains the legal signer name and Team ID from Apple's Developer
 
 ## Safari extension permissions
 
-The manifest declares exactly one permission: `nativeMessaging`.
+Version 1.3.0 declares three permissions: `nativeMessaging`, `activeTab`, and
+`scripting`. Versions 1.2.2 and earlier declare only `nativeMessaging`.
 
-- No permission to read webpage content
-- No access to all websites
-- No content scripts
+- No standing access to any website: no `host_permissions`, no content scripts
+- Page access only in the tab whose toolbar button was clicked, starting at that click;
+  Safari 27 was observed to keep it while the tab stays on that site
 - No collection of tab URLs or titles
 - No clipboard permission
-- No network permission
+- No network requests by the extension
 
 When clicked, `nativeMessaging` sends the fixed local `translate` command and a
 random per-click UUID. The app returns that UUID and a state (`translated`,
 `original`, or `unknown`) through a native port. It does not send page content,
 URLs, cookies, or form input. The extension uses opaque tab/window IDs and loading
 events in memory to route the indicator and discard stale replies; no `tabs`,
-website, storage, or App Group permission is added. State is not persisted.
+standing website, storage, or App Group permission is added. State is not persisted.
+
+`activeTab` and `scripting` serve one purpose, [picture covers](TOGGLE.md#picture-covers).
+After a click is confirmed as translated, the extension injects the bundled
+`image-covers.js` and `image-covers-on.js` into that tab; after a confirmed restore
+it injects `image-covers-off.js`, which removes everything the others added. When
+any page finishes loading it offers `image-covers-resume.js`; Safari refuses this
+wherever the button was not clicked, and elsewhere it restores covers only if they
+were on when the tab left the previous page of that site.
+
+- The script reads the position, size, layout styles, and already-loaded address of
+  `<img>` elements, and adds a covering element beside each one.
+- It does not read page text, form input, or cookies. It returns nothing to the
+  extension and sends nothing anywhere.
+- While covers are on, it keeps one flag of its own, `__safariTranslateImageCovers`,
+  in that tab's session storage for the site, and reads nothing else there. The
+  page can see this flag, as it can see the cover elements. Safari discards it with
+  the tab, and a confirmed restore removes it.
+- The cover displays the address the page already loaded. If Safari no longer has
+  that picture cached, Safari requests it again from the same site, as the page would.
+- `activeTab` would also let an extension read the clicked tab's URL and title or
+  inject other code. This extension does neither: mocked tests assert no URL/title
+  access, and the source audit pins the three permissions, forbids
+  `host_permissions` and content scripts, and requires the four injected files.
 
 ## macOS Accessibility permission
 
@@ -60,6 +84,12 @@ The optional command-line `--diagnose` mode prints only the app version, macOS m
 Release checks fail if `AXValue`, network/file/clipboard APIs, extension permissions, or required localization resources change unexpectedly.
 
 ## Pre-publication reviews
+
+The v1.3.0 source and Git author/committer metadata passed the source audit on
+December 21, 2026, and the executables and text resources in the notarized DMG
+contained no home-directory paths or personal email addresses. This version adds
+the `activeTab` and `scripting` permissions and one session-storage flag, both
+described above. See [1.3.0 validation](TOGGLE.md).
 
 The v1.2.2 source and Git author/committer metadata passed the source audit on
 November 30, 2026, and the executables and text resources in the notarized DMG
