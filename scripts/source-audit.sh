@@ -130,13 +130,19 @@ rg -Fq "MARKETING_VERSION = ${MARKETING_VERSION};" "${PROJECT_FILE}" || \
 rg -Fq "CURRENT_PROJECT_VERSION = ${BUILD_NUMBER};" "${PROJECT_FILE}" || \
     fail "Xcode 빌드 번호가 릴리스 설정과 다릅니다."
 
-permission="$(plutil -extract permissions.0 raw -o - "${MANIFEST}")"
-[[ "${permission}" == "nativeMessaging" ]] || \
-    fail "확장 권한은 nativeMessaging 하나만 허용됩니다."
+# The picture-cover prototype adds activeTab and scripting: page access only in
+# the tab whose toolbar button was clicked. Standing website access stays
+# forbidden through the host_permissions/content_scripts check below.
+permissions="$(jq -c '.permissions' "${MANIFEST}")"
+[[ "${permissions}" == '["nativeMessaging","activeTab","scripting"]' ]] || \
+    fail "확장 권한은 nativeMessaging, activeTab, scripting만 허용됩니다."
 
-if plutil -extract permissions.1 raw -o - "${MANIFEST}" >/dev/null 2>&1; then
-    fail "manifest에 불필요한 두 번째 권한이 있습니다."
-fi
+for injected_script in image-covers.js image-covers-off.js; do
+    [[ -s "${PROJECT_DIR}/SafariTranslateToolbar Extension/Resources/${injected_script}" ]] || \
+        fail "그림 가림 스크립트가 없습니다: ${injected_script}"
+    rg -Fq "\"${injected_script}\"" "${BACKGROUND}" || \
+        fail "background.js가 ${injected_script}를 주입하지 않습니다."
+done
 
 for forbidden_key in host_permissions content_scripts externally_connectable; do
     if plutil -extract "${forbidden_key}" raw -o - "${MANIFEST}" >/dev/null 2>&1; then

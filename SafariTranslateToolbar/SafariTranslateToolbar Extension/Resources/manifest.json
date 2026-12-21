@@ -21,6 +21,8 @@
         "default_icon": "images/toolbar-icon.svg"
     },
     "permissions": [
-        "nativeMessaging"
+        "nativeMessaging",
+        "activeTab",
+        "scripting"
     ]
 }

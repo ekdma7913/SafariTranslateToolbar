@@ -7,10 +7,10 @@ const source = readFileSync(join(__dirname,
     "../SafariTranslateToolbar/SafariTranslateToolbar Extension/Resources/background.js"), "utf8");
 const flush = () => new Promise(setImmediate);
 
-function harness({ response = { ok: true } } = {}) {
+function harness({ response = { ok: true }, scripting = "ok" } = {}) {
     const event = () => ({ listeners: [], addListener(fn) { this.listeners.push(fn); },
         fire(...args) { return Promise.all(this.listeners.map(fn => fn(...args))); } });
-    const calls = [], sent = [], ports = [], timers = new Set();
+    const calls = [], sent = [], ports = [], timers = new Set(), injected = [];
     const action = { onClicked: event() };
     for (const method of ["setIcon", "setBadgeBackgroundColor", "setBadgeText", "setTitle"]) {
         action[method] = async details => {
@@ -32,11 +32,18 @@ function harness({ response = { ok: true } } = {}) {
             query: async () => [{ id: 1 }, { id: 2 }] },
         windows: { onFocusChanged: event() },
     };
+    if (scripting !== "absent") {
+        browser.scripting = { executeScript(details) {
+            injected.push(details);
+            if (scripting === "throws") throw Error("no access");
+            return scripting === "rejects" ? Promise.reject(Error("no access")) : Promise.resolve([]);
+        } };
+    }
     let sequence = 0;
     runInNewContext(source, { browser, crypto: { randomUUID: () => `request-${++sequence}` },
         setTimeout(fn) { timers.add(fn); return fn; }, clearTimeout(fn) { timers.delete(fn); } });
     return {
-        browser, sent, ports, timers, calls,
+        browser, sent, ports, timers, calls, injected,
         async click(tabId = 1) { await action.onClicked.fire({ id: tabId, windowId: 10 }); await flush(); },
         async reply(state, requestID = sent.at(-1).requestID) {
             await ports.at(-1).onMessage.fire({ userInfo: { state, requestID } }); await flush();
@@ -115,4 +122,25 @@ test("closing a tab and browser startup do not retain a stale active icon", asyn
 test("background wake-up does not clear browser-managed per-tab state", async () => {
     const h = harness(); await flush(); assert.equal(h.calls.length, 0);
     await h.browser.runtime.onInstalled.fire(); await flush(); assert.equal(h.badge(), "");
+});
+test("confirmed results cover or uncover pictures only in the clicked tab", async () => {
+    const h = harness(); await h.click(7); assert.equal(h.injected.length, 0);
+    await h.reply("translated");
+    // Compare as JSON: the objects come from the script's own VM realm.
+    assert.equal(JSON.stringify(h.injected), '[{"target":{"tabId":7},"files":["image-covers.js"]}]');
+    await h.click(7); await h.reply("original");
+    assert.equal(JSON.stringify(h.injected[1]), '{"target":{"tabId":7},"files":["image-covers-off.js"]}');
+    await h.click(7); await h.reply("unknown"); assert.equal(h.injected.length, 2);
+});
+test("discarded results never inject into a tab", async () => {
+    const h = harness(); await h.click(); const requestID = h.sent[0].requestID;
+    await h.browser.tabs.onActivated.fire({ tabId: 2, windowId: 10 });
+    await h.reply("translated", requestID); assert.equal(h.injected.length, 0);
+});
+test("failed or unavailable injection leaves the confirmed state intact", async () => {
+    for (const scripting of ["rejects", "throws", "absent"]) {
+        const h = harness({ scripting }); await h.click(); await h.reply("translated");
+        assert.equal(h.icon(), "images/toolbar-icon-on.svg");
+        await h.click(); assert.equal(h.sent.length, 2);
+    }
 });

@@ -1,5 +1,6 @@
 // Only opaque tab IDs and per-click tokens live in memory. No tabs permission,
-// page inspection, URL/title access, storage, or background polling is needed.
+// URL/title access, storage, or background polling is needed. The only page
+// access is the picture-cover prototype below, in the tab the user clicked.
 const nativeApp = "com.team95788x96a7.safari-translate-toolbar";
 const states = new Map();
 const renders = new Map();
@@ -38,12 +39,28 @@ function render(tabId, state) {
     return update;
 }
 
+// Prototype: Safari covers pictures with translated text. After a confirmed
+// result, cover or uncover the pictures in the clicked tab so that text shows
+// only under the pointer. activeTab limits this to the tab the user clicked;
+// an unconfirmed result changes nothing, and a failure here (a page Safari
+// protects, or access not granted) must not affect the translation state.
+function updateImageCovers(tabId, state) {
+    const file = state === "translated" ? "image-covers.js"
+        : state === "original" ? "image-covers-off.js" : null;
+    if (!file) return;
+    try {
+        browser.scripting?.executeScript({ target: { tabId }, files: [file] })
+            ?.catch(() => {});
+    } catch { /* Injection is unavailable; translation itself still worked. */ }
+}
+
 function finish(request, state) {
     if (pending !== request) return;
     pending = null;
     clearTimeout(request.timer);
     try { request.port?.disconnect(); } catch { /* Already disconnected. */ }
     void render(request.tabId, state);
+    updateImageCovers(request.tabId, state);
 }
 
 browser.action.onClicked.addListener(async (tab) => {

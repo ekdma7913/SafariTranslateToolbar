@@ -25,4 +25,4 @@ xcrun swiftc \
 "${TEST_BUILD_DIR}/TranslationRegressionTests"
 
 # Node's built-in test runner mocks browser APIs; no Safari/page access.
-node --test "${ROOT_DIR}/Tests/ToolbarStateTests.cjs"
+node --test "${ROOT_DIR}/Tests/ToolbarStateTests.cjs" "${ROOT_DIR}/Tests/ImageCoverTests.cjs"
