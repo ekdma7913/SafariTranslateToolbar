@@ -37,7 +37,8 @@ copy of the picture laid over the original stayed untranslated. The extension
 therefore covers pictures instead of changing Safari's overlay.
 
 - When a click is confirmed as translated, the extension injects `image-covers.js`
-  into that tab with `scripting.executeScript` under `activeTab`. Each loaded
+  and then `image-covers-on.js` into that tab with `scripting.executeScript` under
+  `activeTab`. Each loaded
   `<img>` at least 48 px on both sides (up to 1,500) gets a sibling element showing
   the same picture from the address the page already loaded.
 - The cover fades out while the pointer is on the picture. It never takes pointer
@@ -47,8 +48,14 @@ therefore covers pictures instead of changing Safari's overlay.
   `pointer-events: none` is invisible to that test except over Safari's translated
   text, so such pictures are matched by position instead.
 - Covers follow pictures that load, move, or resize later. A confirmed restore
-  injects `image-covers-off.js`, which removes the covers and listeners; reloading
-  or leaving the page discards them too.
+  injects `image-covers-off.js`, which removes the covers and listeners.
+- Safari keeps translating while a tab moves through one site, and was observed to
+  keep the extension's access there, but each page is a new document without
+  covers. While covers are on, the script keeps one flag in that tab's session
+  storage for the site. When any page finishes loading, the extension offers
+  `image-covers-resume.js`, which restores covers only if the flag is set. Safari
+  refuses the offer in tabs where the button was not clicked. A confirmed restore
+  clears the flag.
 - A failed or unavailable injection is ignored. Translation and the toolbar
   indicator do not depend on it.
 
@@ -59,9 +66,15 @@ Limitations:
   the design and was not timed.
 - Only the top document is handled; pictures inside frames stay uncovered. So do
   pictures under 48 px, CSS backgrounds, canvases, and video.
-- Translating or restoring from Safari's own menu neither adds nor removes covers.
-  The next button click or a reload reconciles them. Leftover covers show the same
+- On a page reached through a link, covers return when the page finishes loading,
+  so translated picture text can show until then.
+- Translating or restoring from Safari's own menu neither adds nor removes covers
+  or the flag; the next button click reconciles them. Leftover covers show the same
   picture as the original.
+- Safari tints the toolbar icon, blue by default, while the extension has access to
+  the page: after any click, whatever the result, until the tab leaves the site.
+  This is Safari's own indicator and the extension cannot turn it off. The icon's
+  shape, not its color, shows the translation state.
 - Position matching ignores what is stacked above a `pointer-events: none` picture.
 
 Pre-release validation on December 21, 2026 (macOS 27.3, Safari 27, Apple Silicon): nine Swift

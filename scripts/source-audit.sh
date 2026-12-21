@@ -138,7 +138,7 @@ permissions="$(jq -c '.permissions' "${MANIFEST}")"
 [[ "${permissions}" == '["nativeMessaging","activeTab","scripting"]' ]] || \
     fail "확장 권한은 nativeMessaging, activeTab, scripting만 허용됩니다."
 
-for injected_script in image-covers.js image-covers-off.js; do
+for injected_script in image-covers.js image-covers-on.js image-covers-off.js image-covers-resume.js; do
     [[ -s "${PROJECT_DIR}/SafariTranslateToolbar Extension/Resources/${injected_script}" ]] || \
         fail "그림 가림 스크립트가 없습니다: ${injected_script}"
     rg -Fq "\"${injected_script}\"" "${BACKGROUND}" || \

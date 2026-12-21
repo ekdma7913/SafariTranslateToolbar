@@ -16,7 +16,8 @@ Version 1.3.0 declares three permissions: `nativeMessaging`, `activeTab`, and
 `scripting`. Versions 1.2.2 and earlier declare only `nativeMessaging`.
 
 - No standing access to any website: no `host_permissions`, no content scripts
-- Page access only in the tab whose toolbar button was clicked, starting at that click
+- Page access only in the tab whose toolbar button was clicked, starting at that click;
+  Safari 27 was observed to keep it while the tab stays on that site
 - No collection of tab URLs or titles
 - No clipboard permission
 - No network requests by the extension
@@ -30,19 +31,26 @@ standing website, storage, or App Group permission is added. State is not persis
 
 `activeTab` and `scripting` serve one purpose, [picture covers](TOGGLE.md#picture-covers).
 After a click is confirmed as translated, the extension injects the bundled
-`image-covers.js` into that tab; after a confirmed restore it injects
-`image-covers-off.js`, which removes everything the first one added.
+`image-covers.js` and `image-covers-on.js` into that tab; after a confirmed restore
+it injects `image-covers-off.js`, which removes everything the others added. When
+any page finishes loading it offers `image-covers-resume.js`; Safari refuses this
+wherever the button was not clicked, and elsewhere it restores covers only if they
+were on when the tab left the previous page of that site.
 
 - The script reads the position, size, layout styles, and already-loaded address of
   `<img>` elements, and adds a covering element beside each one.
-- It does not read page text, form input, cookies, or storage. It returns nothing
-  to the extension and sends nothing anywhere.
+- It does not read page text, form input, or cookies. It returns nothing to the
+  extension and sends nothing anywhere.
+- While covers are on, it keeps one flag of its own, `__safariTranslateImageCovers`,
+  in that tab's session storage for the site, and reads nothing else there. The
+  page can see this flag, as it can see the cover elements. Safari discards it with
+  the tab, and a confirmed restore removes it.
 - The cover displays the address the page already loaded. If Safari no longer has
   that picture cached, Safari requests it again from the same site, as the page would.
 - `activeTab` would also let an extension read the clicked tab's URL and title or
   inject other code. This extension does neither: mocked tests assert no URL/title
   access, and the source audit pins the three permissions, forbids
-  `host_permissions` and content scripts, and requires both injected files.
+  `host_permissions` and content scripts, and requires the four injected files.
 
 ## macOS Accessibility permission
 

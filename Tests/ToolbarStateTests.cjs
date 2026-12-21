@@ -127,10 +127,21 @@ test("confirmed results cover or uncover pictures only in the clicked tab", asyn
     const h = harness(); await h.click(7); assert.equal(h.injected.length, 0);
     await h.reply("translated");
     // Compare as JSON: the objects come from the script's own VM realm.
-    assert.equal(JSON.stringify(h.injected), '[{"target":{"tabId":7},"files":["image-covers.js"]}]');
-    await h.click(7); await h.reply("original");
-    assert.equal(JSON.stringify(h.injected[1]), '{"target":{"tabId":7},"files":["image-covers-off.js"]}');
+    const files = () => JSON.stringify(h.injected.map(i => [i.target.tabId, ...i.files]));
+    assert.equal(files(), '[[7,"image-covers.js"],[7,"image-covers-on.js"]]');
+    h.injected.length = 0; await h.click(7); await h.reply("original");
+    assert.equal(files(), '[[7,"image-covers.js"],[7,"image-covers-off.js"]]');
     await h.click(7); await h.reply("unknown"); assert.equal(h.injected.length, 2);
+});
+test("every loaded page is offered its covers back, without touching the icon", async () => {
+    const h = harness(); await h.browser.tabs.onUpdated.fire(3, { status: "complete" }); await flush();
+    assert.equal(JSON.stringify(h.injected.map(i => [i.target.tabId, ...i.files])),
+        '[[3,"image-covers.js"],[3,"image-covers-resume.js"]]');
+    assert.equal(h.calls.length, 0);
+    // Without access to the tab the first file fails and nothing follows.
+    const denied = harness({ scripting: "rejects" });
+    await denied.browser.tabs.onUpdated.fire(3, { status: "complete" }); await flush();
+    assert.equal(denied.injected.length, 1);
 });
 test("discarded results never inject into a tab", async () => {
     const h = harness(); await h.click(); const requestID = h.sent[0].requestID;
@@ -140,6 +151,8 @@ test("discarded results never inject into a tab", async () => {
 test("failed or unavailable injection leaves the confirmed state intact", async () => {
     for (const scripting of ["rejects", "throws", "absent"]) {
         const h = harness({ scripting }); await h.click(); await h.reply("translated");
+        assert.equal(h.icon(), "images/toolbar-icon-on.svg");
+        await h.browser.tabs.onUpdated.fire(1, { status: "complete" }); await flush();
         assert.equal(h.icon(), "images/toolbar-icon-on.svg");
         await h.click(); assert.equal(h.sent.length, 2);
     }

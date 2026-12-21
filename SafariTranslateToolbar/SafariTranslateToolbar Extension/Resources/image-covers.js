@@ -4,15 +4,16 @@
 // Safari draws translated text inside each <img>, where neither page styles nor
 // extension scripts can reach it. This script therefore lays a copy of the
 // picture over the original and fades the copy out while the pointer is on it.
-// It runs only in the tab whose toolbar button was clicked (activeTab), reuses
+// It runs only where the user clicked the toolbar button (activeTab), reuses
 // the image address the page already loaded, reads no page text, and sends
 // nothing anywhere.
+//
+// This file only defines the covers. image-covers-on.js, -off.js and
+// -resume.js, injected after it, apply a change; if this file could not run,
+// they find nothing and do nothing.
 (() => {
     const key = "__safariTranslateImageCovers";
-    if (globalThis[key]) {
-        globalThis[key].enable();
-        return;
-    }
+    if (globalThis[key]) return;
 
     const tagName = "safari-translate-image-cover";
     const minimumSide = 48; // Icons and spacers are not worth covering.
@@ -241,6 +242,25 @@
         revealed = new Set();
     }
 
-    globalThis[key] = { enable, disable };
-    enable();
+    // Safari keeps translating as a tab moves through one site, but every page
+    // is a new document without covers. A flag in this tab's session storage
+    // for the site lets the next page restore them. It holds no page data.
+    function remember(on) {
+        try {
+            if (on) sessionStorage.setItem(key, "1");
+            else sessionStorage.removeItem(key);
+        } catch { /* Storage is blocked here; covers then last for this page only. */ }
+    }
+
+    function resume() {
+        let remembered = false;
+        try { remembered = sessionStorage.getItem(key) === "1"; } catch { /* As above. */ }
+        if (remembered) enable();
+    }
+
+    globalThis[key] = {
+        enable() { remember(true); enable(); },
+        disable() { remember(false); disable(); },
+        resume,
+    };
 })();

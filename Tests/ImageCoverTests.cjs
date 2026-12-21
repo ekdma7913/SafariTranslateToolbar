@@ -4,12 +4,20 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { createContext, runInContext } = require("node:vm");
 const resources = join(__dirname, "../SafariTranslateToolbar/SafariTranslateToolbar Extension/Resources");
-const onSource = readFileSync(join(resources, "image-covers.js"), "utf8");
-const offSource = readFileSync(join(resources, "image-covers-off.js"), "utf8");
+const source = name => readFileSync(join(resources, name), "utf8");
+const [coverSource, onSource, offSource, resumeSource] = ["image-covers.js", "image-covers-on.js",
+    "image-covers-off.js", "image-covers-resume.js"].map(source);
+const flag = "__safariTranslateImageCovers";
 
 // A hand-written page stub: only the DOM surface the cover script touches.
-function page() {
+function page({ stored = new Map(), storage = "ok" } = {}) {
     const frames = [], listeners = {}, observed = { mutation: null };
+    const blocked = () => { if (storage === "blocked") throw Error("storage is blocked"); };
+    const sessionStorage = {
+        getItem(name) { blocked(); return stored.get(name) ?? null; },
+        setItem(name, value) { blocked(); stored.set(name, value); },
+        removeItem(name) { blocked(); stored.delete(name); },
+    };
     class Node {
         constructor(localName) {
             this.localName = localName; this.children = []; this.parentNode = null;
@@ -51,7 +59,7 @@ function page() {
         elementsFromPoint: () => stack,
     };
     const context = createContext({
-        document, AbortController,
+        document, AbortController, sessionStorage,
         addEventListener(type, fn) { (listeners[`window:${type}`] ??= []).push(fn); },
         requestAnimationFrame: fn => frames.push(fn),
         setInterval: () => 1, clearInterval() {},
@@ -64,9 +72,12 @@ function page() {
     });
     const flush = () => { while (frames.length) frames.shift()(); };
     return {
-        body, image, stack, observed, Node,
-        on() { runInContext(onSource, context); flush(); },
-        off() { runInContext(offSource, context); flush(); },
+        body, image, stack, observed, Node, stored,
+        // The background script injects the definitions, then one change.
+        on() { runInContext(coverSource, context); runInContext(onSource, context); flush(); },
+        off() { runInContext(coverSource, context); runInContext(offSource, context); flush(); },
+        resume() { runInContext(coverSource, context); runInContext(resumeSource, context); flush(); },
+        define() { runInContext(coverSource, context); flush(); },
         fire(type, event = {}) { for (const fn of listeners[type] ?? []) fn(event); flush(); },
         covers: () => walk(root).filter(n => n.localName === "safari-translate-image-cover"),
         flush,
@@ -144,4 +155,26 @@ test("restoring the original removes every copy, and enabling again is idempoten
     assert.equal(p.covers().length, 1);
     p.off(); assert.equal(p.covers().length, 0);
     p.on(); assert.equal(p.covers().length, 1);
+});
+
+test("the next page of a site gets its covers back only while they were left on", () => {
+    const first = page(); first.body.append(first.image()); first.on();
+    assert.equal(first.stored.get(flag), "1");
+    // A new document in the same tab shares the site's session storage.
+    const next = page({ stored: first.stored }); next.body.append(next.image());
+    next.define(); assert.equal(next.covers().length, 0);
+    next.resume(); assert.equal(next.covers().length, 1);
+    next.off(); assert.equal(next.stored.has(flag), false);
+    const later = page({ stored: next.stored }); later.body.append(later.image());
+    later.resume(); assert.equal(later.covers().length, 0);
+    // Restoring on a page whose covers never loaded still clears the flag.
+    const stale = page({ stored: new Map([[flag, "1"]]) }); stale.off();
+    assert.equal(stale.stored.has(flag), false);
+});
+
+test("blocked site storage keeps covers working on the page that was clicked", () => {
+    const p = page({ storage: "blocked" }); p.body.append(p.image());
+    p.resume(); assert.equal(p.covers().length, 0);
+    p.on(); assert.equal(p.covers().length, 1);
+    p.off(); assert.equal(p.covers().length, 0);
 });

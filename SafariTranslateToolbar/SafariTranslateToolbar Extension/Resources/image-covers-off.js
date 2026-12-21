@@ -1,4 +1,3 @@
-// Removes the picture covers added by image-covers.js once the tab shows the
-// original page again. A file is injected instead of a function because some
-// Safari versions do not run injected functions reliably.
+// Removes the picture covers, and the flag that restores them on the next
+// page, once the tab shows the original page again.
 globalThis.__safariTranslateImageCovers?.disable();

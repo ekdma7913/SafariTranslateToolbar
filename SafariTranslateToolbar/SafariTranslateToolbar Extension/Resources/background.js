@@ -1,6 +1,6 @@
 // Only opaque tab IDs and per-click tokens live in memory. No tabs permission,
-// URL/title access, storage, or background polling is needed. The only page
-// access is the picture-cover script below, in the tab the user clicked.
+// URL/title access, extension storage, or background polling is needed. The
+// only page access is the picture-cover scripts below, where the user clicked.
 const nativeApp = "com.team95788x96a7.safari-translate-toolbar";
 const states = new Map();
 const renders = new Map();
@@ -41,17 +41,24 @@ function render(tabId, state) {
 
 // Safari covers pictures with translated text. After a confirmed
 // result, cover or uncover the pictures in the clicked tab so that text shows
-// only under the pointer. activeTab limits this to the tab the user clicked;
+// only under the pointer. activeTab limits this to where the user clicked;
 // an unconfirmed result changes nothing, and a failure here (a page Safari
 // protects, or access not granted) must not affect the translation state.
-function updateImageCovers(tabId, state) {
-    const file = state === "translated" ? "image-covers.js"
-        : state === "original" ? "image-covers-off.js" : null;
-    if (!file) return;
-    try {
-        browser.scripting?.executeScript({ target: { tabId }, files: [file] })
-            ?.catch(() => {});
-    } catch { /* Injection is unavailable; translation itself still worked. */ }
+const coverScripts = new Map([
+    ["translated", "image-covers-on.js"],
+    ["original", "image-covers-off.js"],
+    ["loaded", "image-covers-resume.js"],
+]);
+function updateImageCovers(tabId, event) {
+    const script = coverScripts.get(event);
+    if (!script) return;
+    // One file per call, in order: the first defines the covers and the second
+    // applies the change. If the first cannot run, the second is not attempted.
+    let done = Promise.resolve();
+    for (const file of ["image-covers.js", script]) {
+        done = done.then(() => browser.scripting.executeScript({ target: { tabId }, files: [file] }));
+    }
+    done.catch(() => { /* Injection is unavailable; translation itself still worked. */ });
 }
 
 function finish(request, state) {
@@ -91,6 +98,11 @@ browser.action.onClicked.addListener(async (tab) => {
 });
 
 browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
+    // Safari keeps translating, and keeps activeTab access, while a tab moves
+    // through one site, but the new page has no covers. Offer to restore them
+    // on every loaded page: this fails quietly wherever the button was not
+    // clicked, and does nothing unless covers were on when the tab left.
+    if (changeInfo.status === "complete") updateImageCovers(tabId, "loaded");
     if (changeInfo.status !== "loading") return;
     if (pending?.tabId === tabId) finish(pending, "unknown");
     void render(tabId, "neutral");

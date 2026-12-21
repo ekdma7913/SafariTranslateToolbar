@@ -2,7 +2,7 @@
 
 [KO](README.ko.md) | [EN](README.md)
 
-Safari 주소창 옆 도구 막대 버튼으로 Safari의 **기존 Apple 번역 기능**을 실행하는 macOS 앱과 Safari Web Extension입니다. 별도 번역 서버를 사용하지 않습니다. 페이지에 넣는 스크립트는 하나뿐이며, 버튼을 누른 탭에서만 로컬로 실행되어 그림에 마우스를 올릴 때까지 그림 속 번역 글자를 가려 둡니다.
+Safari 주소창 옆 도구 막대 버튼으로 Safari의 **기존 Apple 번역 기능**을 실행하는 macOS 앱과 Safari Web Extension입니다. 별도 번역 서버를 사용하지 않습니다. 페이지에 넣는 스크립트는 버튼을 누른 곳에서만 로컬로 실행되며, 그림에 마우스를 올릴 때까지 그림 속 번역 글자를 가려 둡니다.
 
 ## 현재 상태
 
@@ -48,7 +48,8 @@ Safari가 번역할 목표 언어는 이 앱의 표시 언어와 별개입니다
 
 Safari는 그림 속 글자도 번역해 그림 위에 겹쳐 그립니다. 1.3.0부터는
 번역이 확인되면 그 탭의 그림마다 깨끗한 사본을 덮어, 그림에 마우스를 올린 동안에만
-번역 글자가 보입니다. 원문으로 돌아가면 덮개를 제거합니다. 동작 방식과 적용되지 않는
+번역 글자가 보입니다. 같은 사이트의 다음 페이지로 이동해도 덮개가 따라가며, 원문으로
+돌아가면 제거합니다. 동작 방식과 적용되지 않는
 경우는 [그림 덮개](docs/TOGGLE.ko.md#그림-덮개)를 참고하세요.
 
 ```text
@@ -110,7 +111,7 @@ Safari에는 확장 프로그램이 내장 Apple 번역을 직접 호출하는 �
 - `SafariTranslateToolbar/.../AppDelegate.swift`: Safari 번역 메뉴 실행과 현지화된 오류 안내
 - `SafariTranslateToolbar/.../*.lproj`: macOS 앱·확장의 영어/한국어 문자열
 - `SafariTranslateToolbar/... Extension/Resources/_locales`: WebExtension 영어/한국어 문자열
-- `SafariTranslateToolbar/... Extension/Resources/image-covers.js`: 버튼을 누른 탭에서만, 마우스를 올릴 때까지 번역된 그림을 가리는 스크립트
+- `SafariTranslateToolbar/... Extension/Resources/image-covers*.js`: 버튼을 누른 곳에서만, 마우스를 올릴 때까지 번역된 그림을 가리는 스크립트
 - `scripts/source-audit.sh`: 권한·개인정보·현지화 리소스 점검
 - `scripts/release.sh`: 서명된 universal 앱과 DMG 생성
 - `scripts/verify-release.sh`: 서명, entitlement, 아키텍처, 현지화 리소스 검증

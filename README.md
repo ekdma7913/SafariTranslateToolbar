@@ -2,7 +2,7 @@
 
 [KO](README.ko.md) | [EN](README.md)
 
-A macOS app and Safari Web Extension that runs Safari's **built-in Apple translation** from a toolbar button beside the address bar. It does not use a separate translation server. Its one page script runs locally, only in the tab whose button you clicked, and keeps translated picture text hidden until you point at the picture.
+A macOS app and Safari Web Extension that runs Safari's **built-in Apple translation** from a toolbar button beside the address bar. It does not use a separate translation server. Its page scripts run locally, only where you clicked the button, and keep translated picture text hidden until you point at the picture.
 
 ## Current status
 
@@ -49,8 +49,8 @@ See [toggle validation and limitations](docs/TOGGLE.md) for tested behavior and 
 
 Safari also translates text inside pictures and draws it over them. Since 1.3.0, a
 confirmed translation covers each picture in that tab with a clean copy, so
-the translated text shows only while the pointer is on the picture. Restoring the
-original removes the covers. See [picture covers](docs/TOGGLE.md#picture-covers) for
+the translated text shows only while the pointer is on the picture. Covers follow the
+tab to further pages of the same site, and restoring the original removes them. See [picture covers](docs/TOGGLE.md#picture-covers) for
 how this works and where it does not.
 
 ```text
@@ -112,7 +112,7 @@ The source code is available under the [MIT License](LICENSE).
 - `SafariTranslateToolbar/.../AppDelegate.swift`: starts Safari translation and presents localized errors
 - `SafariTranslateToolbar/.../*.lproj`: English and Korean strings for the macOS app and native extension
 - `SafariTranslateToolbar/... Extension/Resources/_locales`: English and Korean WebExtension strings
-- `SafariTranslateToolbar/... Extension/Resources/image-covers.js`: covers translated pictures until hover, in the clicked tab only
+- `SafariTranslateToolbar/... Extension/Resources/image-covers*.js`: cover translated pictures until hover, only where the button was clicked
 - `scripts/source-audit.sh`: checks permissions, privacy boundaries, and localization resources
 - `scripts/release.sh`: creates a signed universal app and DMG
 - `scripts/verify-release.sh`: verifies signatures, entitlements, architectures, and localization resources

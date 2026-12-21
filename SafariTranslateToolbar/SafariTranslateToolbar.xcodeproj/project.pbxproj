@@ -21,6 +21,8 @@
 		B10000000000000000000005 /* _locales in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000019 /* _locales */; };
 		B10000000000000000000006 /* image-covers.js in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000025 /* image-covers.js */; };
 		B10000000000000000000007 /* image-covers-off.js in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000026 /* image-covers-off.js */; };
+		B10000000000000000000008 /* image-covers-on.js in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000027 /* image-covers-on.js */; };
+		B10000000000000000000009 /* image-covers-resume.js in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000028 /* image-covers-resume.js */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +72,8 @@
 		B10000000000000000000019 /* _locales */ = {isa = PBXFileReference; lastKnownFileType = folder; name = _locales; path = Resources/_locales; sourceTree = "<group>"; };
 		B10000000000000000000025 /* image-covers.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "image-covers.js"; path = "Resources/image-covers.js"; sourceTree = "<group>"; };
 		B10000000000000000000026 /* image-covers-off.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "image-covers-off.js"; path = "Resources/image-covers-off.js"; sourceTree = "<group>"; };
+		B10000000000000000000027 /* image-covers-on.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "image-covers-on.js"; path = "Resources/image-covers-on.js"; sourceTree = "<group>"; };
+		B10000000000000000000028 /* image-covers-resume.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "image-covers-resume.js"; path = "Resources/image-covers-resume.js"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -139,6 +143,8 @@
 				9A151C98302DE41700C71AC5 /* background.js */,
 				B10000000000000000000025 /* image-covers.js */,
 				B10000000000000000000026 /* image-covers-off.js */,
+				B10000000000000000000027 /* image-covers-on.js */,
+				B10000000000000000000028 /* image-covers-resume.js */,
 				9A151C99302DE41700C71AC5 /* images */,
 				9A151C9A302DE41700C71AC5 /* manifest.json */,
 				B10000000000000000000019 /* _locales */,
@@ -249,6 +255,8 @@
 				9A151C9B302DE41700C71AC5 /* background.js in Resources */,
 				B10000000000000000000006 /* image-covers.js in Resources */,
 				B10000000000000000000007 /* image-covers-off.js in Resources */,
+				B10000000000000000000008 /* image-covers-on.js in Resources */,
+				B10000000000000000000009 /* image-covers-resume.js in Resources */,
 				B10000000000000000000003 /* Localizable.strings in Resources */,
 				B10000000000000000000004 /* InfoPlist.strings in Resources */,
 				B10000000000000000000005 /* _locales in Resources */,
