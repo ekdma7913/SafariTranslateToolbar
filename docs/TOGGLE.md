@@ -27,8 +27,7 @@
 
 ## Picture covers
 
-Not released: the published 1.2.2 does not include this section's behavior, and the
-source version is still 1.2.2 (7).
+Added in 1.3.0. Versions 1.2.2 and earlier do not cover pictures.
 
 Safari draws translated picture text inside each `<img>`, in a browser-internal
 layer that page styles and extension scripts cannot reach, and offers no setting to
@@ -65,12 +64,12 @@ Limitations:
   picture as the original.
 - Position matching ignores what is stacked above a `pointer-events: none` picture.
 
-Validation on December 21, 2026 (macOS 27.3, Safari 27, Apple Silicon): nine Swift
+Pre-release validation on December 21, 2026 (macOS 27.3, Safari 27, Apple Silicon): nine Swift
 and twenty JavaScript tests, the source audit, and a Developer ID signed universal
 build with the signed-app check passed. Three mocked tests cover injection only into
 the clicked tab, never for discarded results, and tolerance of failed injection; six
 run the cover script against a hand-written DOM stub, not a browser. A notarized
-build of this source, still labeled 1.2.2 (7) and not packaged as a DMG, replaced
+build of the same scripts, then labeled 1.2.2 (7) and not packaged as a DMG, replaced
 the installed 1.2.2, which was backed up. The maintainer reported by eye, without
 screenshots, that covering and hover reveal worked through the real button, and that
 `pointer-events: none` pictures responded anywhere after position matching was added.

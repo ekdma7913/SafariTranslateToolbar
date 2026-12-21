@@ -2,14 +2,13 @@
 
 [KO](README.ko.md) | [EN](README.md)
 
-Safari 주소창 옆 도구 막대 버튼으로 Safari의 **기존 Apple 번역 기능**을 실행하는 macOS 앱과 Safari Web Extension입니다. 별도 번역 서버를 사용하지 않습니다. 아직 배포하지 않은 소스에는 버튼을 누른 탭에만 넣는 로컬 스크립트가 하나 있으며, 그림에 마우스를 올릴 때까지 그림 속 번역 글자를 가려 둡니다.
+Safari 주소창 옆 도구 막대 버튼으로 Safari의 **기존 Apple 번역 기능**을 실행하는 macOS 앱과 Safari Web Extension입니다. 별도 번역 서버를 사용하지 않습니다. 페이지에 넣는 스크립트는 하나뿐이며, 버튼을 누른 탭에서만 로컬로 실행되어 그림에 마우스를 올릴 때까지 그림 속 번역 글자를 가려 둡니다.
 
 ## 현재 상태
 
 - 앱: `com.team95788x96a7.safari-translate-toolbar`
 - 확장: `com.team95788x96a7.safari-translate-toolbar.Extension`
-- 소스 버전: `1.2.2 (7)`; 공개 배포 파일은 GitHub Releases 참고
-- 소스에만 있는 미배포 기능: 마우스를 올릴 때만 번역을 보여 주는 [그림 덮개](docs/TOGGLE.ko.md#그림-덮개). 공개된 1.2.2에는 없습니다
+- 소스 버전: `1.3.0 (8)`; 공개 배포 파일은 GitHub Releases 참고
 - 지원 언어: 영어, 한국어
 - 최소 macOS: 13.0
 - 아키텍처: Apple Silicon `arm64` + Intel `x86_64`
@@ -22,7 +21,7 @@ Safari 주소창 옆 도구 막대 버튼으로 Safari의 **기존 Apple 번역 
 일반 사용자는 [GitHub Releases](https://github.com/ekdma7913/SafariTranslateToolbar/releases/latest)에서 최신 `SafariTranslateToolbar-버전.dmg`를 다운로드합니다. 같은 릴리스의 `.sha256` 파일로 무결성을 확인할 수 있습니다.
 
 ```sh
-shasum -a 256 -c SafariTranslateToolbar-1.2.2.dmg.sha256
+shasum -a 256 -c SafariTranslateToolbar-1.3.0.dmg.sha256
 ```
 
 ## 언어 지원
@@ -47,7 +46,7 @@ Safari가 번역할 목표 언어는 이 앱의 표시 언어와 별개입니다
 읽어 번역 또는 원문 복귀를 결정합니다.
 확인한 동작과 남은 테스트는 [토글 검증 범위와 제한](docs/TOGGLE.ko.md)을 참고하세요.
 
-Safari는 그림 속 글자도 번역해 그림 위에 겹쳐 그립니다. 아직 배포하지 않은 소스에서는
+Safari는 그림 속 글자도 번역해 그림 위에 겹쳐 그립니다. 1.3.0부터는
 번역이 확인되면 그 탭의 그림마다 깨끗한 사본을 덮어, 그림에 마우스를 올린 동안에만
 번역 글자가 보입니다. 원문으로 돌아가면 덮개를 제거합니다. 동작 방식과 적용되지 않는
 경우는 [그림 덮개](docs/TOGGLE.ko.md#그림-덮개)를 참고하세요.
@@ -59,7 +58,7 @@ Safari 도구 막대 버튼
   → 손쉬운 사용 API로 Safari의 번역 또는 원본 보기 선택
   → 앱이 메뉴 상태를 확인한 뒤 네이티브 메시지로 응답
   → 요청한 탭의 버튼 표시 갱신
-  → (미배포) 그 탭에 그림 덮개 추가, 원문 복귀 시 제거
+  → 그 탭에 그림 덮개 추가, 원문 복귀 시 제거
 ```
 
 Safari에는 확장 프로그램이 내장 Apple 번역을 직접 호출하는 공개 API가 없습니다. 따라서 컨테이너 앱이 Safari의 현재 UI에 있는 번역 명령을 누릅니다. Safari/macOS에서 메뉴 구조나 번역 문구가 크게 바뀌면 접근성 탐색 로직을 업데이트해야 할 수 있습니다.
@@ -95,7 +94,7 @@ Safari에는 확장 프로그램이 내장 Apple 번역을 직접 호출하는 �
 ./scripts/test.sh
 ./scripts/release.sh
 ./scripts/configure-notary.sh
-./scripts/notarize.sh dist/SafariTranslateToolbar-1.2.2.dmg
+./scripts/notarize.sh dist/SafariTranslateToolbar-1.3.0.dmg
 ```
 
 빌드부터 공증까지 한 번에 실행하려면 `./scripts/release.sh --notarize`를 사용합니다. Apple ID와 앱 전용 암호는 `notarytool`의 대화형 프롬프트에만 입력하고 프로젝트에 저장하지 않습니다.

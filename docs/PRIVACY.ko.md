@@ -12,8 +12,8 @@
 
 ## Safari 확장 권한
 
-공개된 1.2.2와 그 이전 버전이 선언하는 권한은 `nativeMessaging` 하나입니다.
-아직 배포하지 않은 소스는 `nativeMessaging`, `activeTab`, `scripting` 세 가지를 선언합니다.
+1.3.0이 선언하는 권한은 `nativeMessaging`, `activeTab`, `scripting` 세 가지입니다.
+1.2.2와 그 이전 버전은 `nativeMessaging` 하나만 선언합니다.
 
 - 웹사이트 상시 접근 없음: `host_permissions`와 content script 없음
 - 페이지 접근은 도구 막대 버튼을 누른 탭에서만, 누른 시점부터 가능

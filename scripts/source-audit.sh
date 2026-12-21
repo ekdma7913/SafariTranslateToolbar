@@ -115,6 +115,7 @@ for document in \
     docs/RELEASE_NOTES_1.2.0.md docs/RELEASE_NOTES_1.2.0.ko.md \
     docs/RELEASE_NOTES_1.2.1.md docs/RELEASE_NOTES_1.2.1.ko.md \
     docs/RELEASE_NOTES_1.2.2.md docs/RELEASE_NOTES_1.2.2.ko.md \
+    docs/RELEASE_NOTES_1.3.0.md docs/RELEASE_NOTES_1.3.0.ko.md \
     DMG_INSTALL.txt DMG_INSTALL.ko.txt
 do
     [[ -s "${ROOT_DIR}/${document}" ]] || fail "영어/한국어 문서가 없습니다: ${document}"
@@ -130,7 +131,7 @@ rg -Fq "MARKETING_VERSION = ${MARKETING_VERSION};" "${PROJECT_FILE}" || \
 rg -Fq "CURRENT_PROJECT_VERSION = ${BUILD_NUMBER};" "${PROJECT_FILE}" || \
     fail "Xcode 빌드 번호가 릴리스 설정과 다릅니다."
 
-# The picture-cover prototype adds activeTab and scripting: page access only in
+# Picture covers add activeTab and scripting: page access only in
 # the tab whose toolbar button was clicked. Standing website access stays
 # forbidden through the host_permissions/content_scripts check below.
 permissions="$(jq -c '.permissions' "${MANIFEST}")"

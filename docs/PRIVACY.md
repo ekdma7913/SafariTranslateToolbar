@@ -12,8 +12,8 @@ The signed app contains the legal signer name and Team ID from Apple's Developer
 
 ## Safari extension permissions
 
-The published 1.2.2 and earlier declare exactly one permission: `nativeMessaging`.
-The unreleased source declares three: `nativeMessaging`, `activeTab`, and `scripting`.
+Version 1.3.0 declares three permissions: `nativeMessaging`, `activeTab`, and
+`scripting`. Versions 1.2.2 and earlier declare only `nativeMessaging`.
 
 - No standing access to any website: no `host_permissions`, no content scripts
 - Page access only in the tab whose toolbar button was clicked, starting at that click

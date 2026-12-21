@@ -1,4 +1,4 @@
-// Prototype: keep Safari's translated image text out of the way until the
+// Keep Safari's translated image text out of the way until the
 // pointer rests on a picture.
 //
 // Safari draws translated text inside each <img>, where neither page styles nor
