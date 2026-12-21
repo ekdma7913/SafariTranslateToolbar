@@ -2,13 +2,14 @@
 
 [KO](README.ko.md) | [EN](README.md)
 
-A macOS app and Safari Web Extension that runs Safari's **built-in Apple translation** from a toolbar button beside the address bar. It does not use a separate translation server or inject scripts into webpages.
+A macOS app and Safari Web Extension that runs Safari's **built-in Apple translation** from a toolbar button beside the address bar. It does not use a separate translation server. The unreleased source adds one local script, only to the tab whose button you clicked, that keeps translated picture text hidden until you point at the picture.
 
 ## Current status
 
 - App: `com.team95788x96a7.safari-translate-toolbar`
 - Extension: `com.team95788x96a7.safari-translate-toolbar.Extension`
 - Source version: `1.2.2 (7)`; see GitHub Releases for published binaries
+- Unreleased in source: hover-to-reveal [picture covers](docs/TOGGLE.md#picture-covers); the published 1.2.2 does not include them
 - Languages: English and Korean
 - Minimum macOS: 13.0
 - Architectures: Apple Silicon `arm64` and Intel `x86_64`
@@ -47,6 +48,12 @@ translation-menu changes are reconciled on the next click. Each click reads Safa
 actual menu state to choose translation or restoration, regardless of the icon.
 See [toggle validation and limitations](docs/TOGGLE.md) for tested behavior and remaining checks.
 
+Safari also translates text inside pictures and draws it over them. In the unreleased
+source, a confirmed translation covers each picture in that tab with a clean copy, so
+the translated text shows only while the pointer is on the picture. Restoring the
+original removes the covers. See [picture covers](docs/TOGGLE.md#picture-covers) for
+how this works and where it does not.
+
 ```text
 Safari toolbar button
   → nativeMessaging calls the local extension handler
@@ -54,6 +61,7 @@ Safari toolbar button
   → Accessibility selects Safari's Translate or View Original command
   → the app confirms menu state and replies through native messaging
   → the originating tab's toolbar indicator updates
+  → (unreleased) picture covers are added to that tab, or removed on restore
 ```
 
 Safari does not expose a public extension API for directly starting its built-in translation. The container app therefore presses the translation command already present in Safari's UI. Major Safari or macOS menu changes may require an update to the Accessibility matching logic.
@@ -105,6 +113,7 @@ The source code is available under the [MIT License](LICENSE).
 - `SafariTranslateToolbar/.../AppDelegate.swift`: starts Safari translation and presents localized errors
 - `SafariTranslateToolbar/.../*.lproj`: English and Korean strings for the macOS app and native extension
 - `SafariTranslateToolbar/... Extension/Resources/_locales`: English and Korean WebExtension strings
+- `SafariTranslateToolbar/... Extension/Resources/image-covers.js`: covers translated pictures until hover, in the clicked tab only
 - `scripts/source-audit.sh`: checks permissions, privacy boundaries, and localization resources
 - `scripts/release.sh`: creates a signed universal app and DMG
 - `scripts/verify-release.sh`: verifies signatures, entitlements, architectures, and localization resources

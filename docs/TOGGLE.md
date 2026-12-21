@@ -25,6 +25,64 @@
   actions target Safari's focused page; the extension does not read page URLs to
   identify a tab, and discarding feedback cannot undo an already issued command.
 
+## Picture covers
+
+Not released: the published 1.2.2 does not include this section's behavior, and the
+source version is still 1.2.2 (7).
+
+Safari draws translated picture text inside each `<img>`, in a browser-internal
+layer that page styles and extension scripts cannot reach, and offers no setting to
+show it only on hover. On a local test page, `user-select: none` and
+`pointer-events: none` on the picture did not stop Safari from drawing it, while a
+copy of the picture laid over the original stayed untranslated. The extension
+therefore covers pictures instead of changing Safari's overlay.
+
+- When a click is confirmed as translated, the extension injects `image-covers.js`
+  into that tab with `scripting.executeScript` under `activeTab`. Each loaded
+  `<img>` at least 48 px on both sides (up to 1,500) gets a sibling element showing
+  the same picture from the address the page already loaded.
+- The cover fades out while the pointer is on the picture. It never takes pointer
+  input, so links and clicks on the picture keep working.
+- Hover uses the browser's hit test at the pointer and picks the topmost covered
+  picture there, including one beneath a link or caption layer. A picture with
+  `pointer-events: none` is invisible to that test except over Safari's translated
+  text, so such pictures are matched by position instead.
+- Covers follow pictures that load, move, or resize later. A confirmed restore
+  injects `image-covers-off.js`, which removes the covers and listeners; reloading
+  or leaving the page discards them too.
+- A failed or unavailable injection is ignored. Translation and the toolbar
+  indicator do not depend on it.
+
+Limitations:
+
+- Covers appear only after confirmation, which took 1.1–2.9 seconds in the 1.2.2
+  measurements, so translated picture text can show briefly first. This follows from
+  the design and was not timed.
+- Only the top document is handled; pictures inside frames stay uncovered. So do
+  pictures under 48 px, CSS backgrounds, canvases, and video.
+- Translating or restoring from Safari's own menu neither adds nor removes covers.
+  The next button click or a reload reconciles them. Leftover covers show the same
+  picture as the original.
+- Position matching ignores what is stacked above a `pointer-events: none` picture.
+
+Validation on December 21, 2026 (macOS 27.3, Safari 27, Apple Silicon): nine Swift
+and twenty JavaScript tests, the source audit, and a Developer ID signed universal
+build with the signed-app check passed. Three mocked tests cover injection only into
+the clicked tab, never for discarded results, and tolerance of failed injection; six
+run the cover script against a hand-written DOM stub, not a browser. A notarized
+build of this source, still labeled 1.2.2 (7) and not packaged as a DMG, replaced
+the installed 1.2.2, which was backed up. The maintainer reported by eye, without
+screenshots, that covering and hover reveal worked through the real button, and that
+`pointer-events: none` pictures responded anywhere after position matching was added.
+
+An unnotarized Developer ID build of the same source, installed first, did not
+appear in Safari's extension list; Safari logged `Computing the code signing
+dictionary failed` for it. The notarized build appeared. No other cause was ruled out.
+
+Not recorded or not tested: which sites were checked, the restore path on its own,
+whether Safari asked to allow website access, pictures in frames, Safari versions
+before 27, Intel hardware, and the manual-test gaps listed below.
+
 ## Validation
 
 Run `./scripts/source-audit.sh`, `./scripts/test.sh` (Xcode plus Node.js 18+),
@@ -32,7 +90,8 @@ an unsigned universal Xcode build, and `git diff --check`.
 Swift tests cover original-command matching, toggle decisions, confirmation, and
 web-content pruning. Mocked JavaScript tests cover reply correlation, timeouts,
 failed delivery, rapid clicks, navigation, tab/window changes, background lifecycle,
-badge-free rendering, and absence of URL/title access.
+badge-free rendering, absence of URL/title access, picture-cover injection, and the
+cover script's placement and hover handling against a DOM stub.
 
 ### 1.2.2 closed-menu confirmation
 
