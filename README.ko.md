@@ -36,7 +36,7 @@ Safari가 번역할 목표 언어는 이 앱의 표시 언어와 별개입니다
 ## 동작 구조
 
 한 번 누르면 번역하고 다시 누르면 원문으로 돌아갑니다. 확인된 번역 상태는 원 안의
-체크 표시, 원문 상태는 기본 번역 아이콘, 처리 중에는 모래시계로 표시합니다.
+체크 표시, 원문 상태는 기본 지구본 아이콘, 처리 중에는 모래시계로 표시합니다.
 상태를 확인하지 못하면 기본 아이콘과 안내 툴팁을 사용합니다. 아이콘 위에 글자 배지를
 겹치지 않습니다. Safari가 색을 결정하므로 모양으로 상태를 구분하며, 처리 중 연속 클릭은 무시합니다.
 
@@ -114,6 +114,7 @@ Safari에는 확장 프로그램이 내장 Apple 번역을 직접 호출하는 �
 - `SafariTranslateToolbar/... Extension/Resources/image-covers*.js`: 버튼을 누른 곳에서만, 마우스를 올릴 때까지 번역된 그림을 가리는 스크립트
 - `scripts/source-audit.sh`: 권한·개인정보·현지화 리소스 점검
 - `scripts/release.sh`: 서명된 universal 앱과 DMG 생성
+- `scripts/make-icons.sh`: `Config/app-icon.svg`에서 앱·확장 아이콘 PNG 재생성(`rsvg-convert` 필요)
 - `scripts/verify-release.sh`: 서명, entitlement, 아키텍처, 현지화 리소스 검증
 
 ## Apple 공식 문서

@@ -36,7 +36,7 @@ The language into which Safari translates a webpage is separate from this app's 
 ## How it works
 
 Click once to translate; click again to restore the original. Confirmed translation
-shows a circled checkmark; the original uses the normal translation icon. An hourglass
+shows a circled checkmark; the original uses the normal globe icon. An hourglass
 means a request is pending. An unconfirmed result uses the normal icon with explanatory
 tooltip text. No text badge overlaps the icon. Safari controls the icon color, so
 shape distinguishes the states. Rapid clicks while a request is pending are ignored.
@@ -115,6 +115,7 @@ The source code is available under the [MIT License](LICENSE).
 - `SafariTranslateToolbar/... Extension/Resources/image-covers*.js`: cover translated pictures until hover, only where the button was clicked
 - `scripts/source-audit.sh`: checks permissions, privacy boundaries, and localization resources
 - `scripts/release.sh`: creates a signed universal app and DMG
+- `scripts/make-icons.sh`: regenerates app and extension icon PNGs from `Config/app-icon.svg` (needs `rsvg-convert`)
 - `scripts/verify-release.sh`: verifies signatures, entitlements, architectures, and localization resources
 
 ## Apple documentation

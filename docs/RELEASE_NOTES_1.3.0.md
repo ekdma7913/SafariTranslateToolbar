@@ -8,7 +8,8 @@
 - Two permissions are added for this: `activeTab` and `scripting`. They give access only to the tab whose toolbar button you clicked, from that click. There is still no standing access to websites and no content script, and the script reads no page text and sends nothing anywhere.
 - Safari now tints the toolbar icon, blue by default, after any click, because the extension then has access to that page. Safari controls this and it cannot be turned off; the icon's shape still shows the translation state.
 - Translated picture text can show for one to three seconds after the click, until the translation is confirmed, and on a page reached through a link until it finishes loading. Pictures inside frames, pictures under 48 px, CSS backgrounds, canvases, and video are not covered. Translating from Safari's own menu does not add covers.
-- The toggle, icons, and confirmation are unchanged from 1.2.2. Retain macOS 13+ and universal Apple Silicon/Intel binaries. Build 8 is Developer ID signed and Apple notarized.
+- The app icon and the default toolbar icon now show a globe instead of the letters “A” and “文”, so they no longer suggest particular languages. The checkmark and hourglass icons are unchanged.
+- The toggle and confirmation are unchanged from 1.2.2. Retain macOS 13+ and universal Apple Silicon/Intel binaries. Build 8 is Developer ID signed and Apple notarized.
 
 Nine Swift and twenty-three JavaScript tests, source audit, signed app/DMG checks, and Gatekeeper passed. Before release, on Korean macOS 27.3 / Safari 27, a notarized build of the same scripts was used through the real toolbar button; covering and hover reveal were confirmed by eye.
 
