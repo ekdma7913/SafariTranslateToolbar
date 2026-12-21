@@ -12,8 +12,10 @@ The signed app contains the legal signer name and Team ID from Apple's Developer
 
 ## Safari extension permissions
 
-Version 1.3.0 declares three permissions: `nativeMessaging`, `activeTab`, and
-`scripting`. Versions 1.2.2 and earlier declare only `nativeMessaging`.
+Versions 1.3.0 and 1.4.0 declare three permissions: `nativeMessaging`, `activeTab`,
+and `scripting`. Versions 1.2.2 and earlier declare only `nativeMessaging`. Version
+1.4.0 adds no permission, but its page scripts now read paragraph text inside the
+page, as described below.
 
 - No standing access to any website: no `host_permissions`, no content scripts
 - Page access only in the tab whose toolbar button was clicked, starting at that click;
@@ -29,28 +31,73 @@ URLs, cookies, or form input. The extension uses opaque tab/window IDs and loadi
 events in memory to route the indicator and discard stale replies; no `tabs`,
 standing website, storage, or App Group permission is added. State is not persisted.
 
-`activeTab` and `scripting` serve one purpose, [picture covers](TOGGLE.md#picture-covers).
-After a click is confirmed as translated, the extension injects the bundled
-`image-covers.js` and `image-covers-on.js` into that tab; after a confirmed restore
-it injects `image-covers-off.js`, which removes everything the others added. When
-any page finishes loading it offers `image-covers-resume.js`; Safari refuses this
-wherever the button was not clicked, and elsewhere it restores covers only if they
-were on when the tab left the previous page of that site.
+`activeTab` and `scripting` serve two purposes: [picture covers](TOGGLE.md#picture-covers)
+and, since 1.4.0, [paragraphs with inline code](TOGGLE.md#paragraphs-with-inline-code).
+Both are scripts bundled with the extension and injected into the clicked tab.
+When any page finishes loading, the extension also offers each feature's resume
+script. Safari refuses this wherever the button was not clicked, and elsewhere
+the script does nothing unless its own mark from the previous page of that site
+is set.
 
-- The script reads the position, size, layout styles, and already-loaded address of
-  `<img>` elements, and adds a covering element beside each one.
-- It does not read page text, form input, or cookies. It returns nothing to the
-  extension and sends nothing anywhere.
-- While covers are on, it keeps one flag of its own, `__safariTranslateImageCovers`,
-  in that tab's session storage for the site, and reads nothing else there. The
+### Picture covers
+
+After a click is confirmed as translated, the extension injects `image-covers.js`
+and `image-covers-on.js` into that tab; after a confirmed restore it injects
+`image-covers-off.js`, which removes everything the others added.
+`image-covers-resume.js` restores covers only if they were on when the tab left
+the previous page of that site.
+
+- These scripts read the position, size, layout styles, and already-loaded address
+  of `<img>` elements, and add a covering element beside each one.
+- They do not read page text, form input, or cookies. They return nothing to the
+  extension and send nothing anywhere.
+- While covers are on, they keep one flag of their own, `__safariTranslateImageCovers`,
+  in that tab's session storage for the site, and read nothing else there. The
   page can see this flag, as it can see the cover elements. Safari discards it with
   the tab, and a confirmed restore removes it.
 - The cover displays the address the page already loaded. If Safari no longer has
   that picture cached, Safari requests it again from the same site, as the page would.
-- `activeTab` would also let an extension read the clicked tab's URL and title or
-  inject other code. This extension does neither: mocked tests assert no URL/title
-  access, and the source audit pins the three permissions, forbids
-  `host_permissions` and content scripts, and requires the four injected files.
+
+### Paragraphs with inline code
+
+At the click, before the result is known, the extension injects `inline-code.js`
+and `inline-code-prepare.js`; after a confirmed translation, `inline-code-on.js`;
+after a confirmed restore, `inline-code-off.js`, which returns every rebuilt
+paragraph to its original nodes; and when a page finishes loading,
+`inline-code-resume.js`.
+
+- These scripts read page text. They read the text of paragraphs that contain
+  `<code>`, `<kbd>`, `<samp>`, or `<var>` (up to 2,000) to tell which ones Safari
+  left unchanged, and the text of up to 200 ordinary paragraphs, headings, and
+  table cells to count which writing system their letters belong to. They also
+  read the page's `lang` attribute and the layout and font styles of those elements.
+- That text stays in the page's own memory, for comparison and for putting
+  paragraphs back. It is not written to disk and is not sent to the extension, the
+  app, or any network. A confirmed restore, or leaving the page, discards it.
+- They rearrange those paragraphs inside the page. Rebuilt paragraphs carry the
+  attributes `data-safari-translate-code` and `data-safari-translate-kept`, which
+  the page can see.
+- While translation is on, they keep one mark of their own,
+  `__safariTranslateInlineCode`, in that tab's session storage for the site: `1`,
+  or the name of the writing system the translation uses, such as `Hangul`. They
+  read nothing else there. The page can read this mark, and so can tell that this
+  extension is in use and which writing system the translation uses; the
+  translated text Safari writes into the page shows the same. Safari discards the
+  mark with the tab, a confirmed restore removes it, and each click clears it
+  until translation is confirmed again.
+- They send the extension one of three fixed words (`pending`, `translated`, or
+  `neutral`) so that the toolbar icon can show when the page has settled. The
+  extension accepts nothing else from a page and uses the word only to choose the
+  icon. A site where the button was clicked can therefore make the icon show an
+  hourglass or a check mark on its own pages, by storing the mark or arranging its
+  text. It gains no access and no data that way.
+- They do not read form input, cookies, the URL, or the title.
+
+`activeTab` would also let an extension read the clicked tab's URL and title or
+inject other code. This extension does neither: mocked tests assert no URL/title
+access, and the source audit pins the three permissions, forbids
+`host_permissions` and content scripts, requires the nine injected files, and
+rejects network calls and page diagnostics in them.
 
 ## macOS Accessibility permission
 
@@ -84,6 +131,16 @@ The optional command-line `--diagnose` mode prints only the app version, macOS m
 Release checks fail if `AXValue`, network/file/clipboard APIs, extension permissions, or required localization resources change unexpectedly.
 
 ## Pre-publication reviews
+
+The v1.4.0 source and Git author/committer metadata passed the source audit on
+December 22, 2026, and the executables and text resources in the notarized DMG
+contained no home-directory paths, account names, or email addresses. This version
+adds no permission. It adds page scripts that read paragraph text inside the page,
+one more session-storage mark, and a three-word note from the page to the
+extension, all described above. Pre-release builds also wrote diagnostic steps to
+an attribute on the page; that was removed, and the audit now rejects page scripts
+that write to the page's root element. Safari system logs gathered during
+development were never in Git and were deleted. See [1.4.0 validation](TOGGLE.md).
 
 The v1.3.0 source and Git author/committer metadata passed the source audit on
 December 21, 2026, and the executables and text resources in the notarized DMG

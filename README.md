@@ -2,13 +2,13 @@
 
 [KO](README.ko.md) | [EN](README.md)
 
-A macOS app and Safari Web Extension that runs Safari's **built-in Apple translation** from a toolbar button beside the address bar. It does not use a separate translation server. Its page scripts run locally, only where you clicked the button, and keep translated picture text hidden until you point at the picture.
+A macOS app and Safari Web Extension that runs Safari's **built-in Apple translation** from a toolbar button beside the address bar. It does not use a separate translation server. Its page scripts run locally, only where you clicked the button: they keep translated picture text hidden until you point at the picture, and offer Safari again the paragraphs it leaves untranslated because they mention code.
 
 ## Current status
 
 - App: `com.team95788x96a7.safari-translate-toolbar`
 - Extension: `com.team95788x96a7.safari-translate-toolbar.Extension`
-- Source version: `1.3.0 (8)`; see GitHub Releases for published binaries
+- Source version: `1.4.0 (9)`; see GitHub Releases for published binaries
 - Languages: English and Korean
 - Minimum macOS: 13.0
 - Architectures: Apple Silicon `arm64` and Intel `x86_64`
@@ -21,7 +21,7 @@ Keep the app and extension bundle identifiers and Team ID stable after publishin
 Download the latest `SafariTranslateToolbar-version.dmg` from [GitHub Releases](https://github.com/ekdma7913/SafariTranslateToolbar/releases/latest). The matching `.sha256` file can verify download integrity.
 
 ```sh
-shasum -a 256 -c SafariTranslateToolbar-1.3.0.dmg.sha256
+shasum -a 256 -c SafariTranslateToolbar-1.4.0.dmg.sha256
 ```
 
 ## Language support
@@ -37,12 +37,13 @@ The language into which Safari translates a webpage is separate from this app's 
 
 Click once to translate; click again to restore the original. Confirmed translation
 shows a circled checkmark; the original uses the normal globe icon. An hourglass
-means a request is pending. An unconfirmed result uses the normal icon with explanatory
+means a request is pending or the page is still settling. An unconfirmed result uses the normal icon with explanatory
 tooltip text. No text badge overlaps the icon. Safari controls the icon color, so
 shape distinguishes the states. Rapid clicks while a request is pending are ignored.
 
 The indicator records the last state confirmed through this button, not a live
-monitor of Safari's own menu. Navigation or a browser restart clears it; manual
+monitor of Safari's own menu. Navigation or a browser restart clears it, and a
+further page of a site being translated can set it again from its own text; manual
 translation-menu changes are reconciled on the next click. Each click reads Safari's
 actual menu state to choose translation or restoration, regardless of the icon.
 See [toggle validation and limitations](docs/TOGGLE.md) for tested behavior and remaining checks.
@@ -53,6 +54,16 @@ the translated text shows only while the pointer is on the picture. Covers follo
 tab to further pages of the same site, and restoring the original removes them. See [picture covers](docs/TOGGLE.md#picture-covers) for
 how this works and where it does not.
 
+Safari leaves a whole paragraph untranslated when it mentions short pieces of code
+(`<code>`, `<kbd>`, `<samp>`, `<var>`) and the translation engine returns one of them
+altered. Since 1.4.0, after a confirmed translation the extension offers each such
+paragraph to Safari again with a stand-in for the code, and puts the code back only
+when every piece has returned; otherwise the paragraph is put back as it was. The
+hourglass stays until this has settled, and further pages of the same site are
+handled when they finish loading. See
+[paragraphs with inline code](docs/TOGGLE.md#paragraphs-with-inline-code) for how this
+works and where it does not.
+
 ```text
 Safari toolbar button
   → nativeMessaging calls the local extension handler
@@ -61,6 +72,7 @@ Safari toolbar button
   → the app confirms menu state and replies through native messaging
   → the originating tab's toolbar indicator updates
   → picture covers are added to that tab, or removed on restore
+  → paragraphs left untranslated around code are offered to Safari again, or put back on restore
 ```
 
 Safari does not expose a public extension API for directly starting its built-in translation. The container app therefore presses the translation command already present in Safari's UI. Major Safari or macOS menu changes may require an update to the Accessibility matching logic.
@@ -96,7 +108,7 @@ Requirements:
 ./scripts/test.sh
 ./scripts/release.sh
 ./scripts/configure-notary.sh
-./scripts/notarize.sh dist/SafariTranslateToolbar-1.3.0.dmg
+./scripts/notarize.sh dist/SafariTranslateToolbar-1.4.0.dmg
 ```
 
 Use `./scripts/release.sh --notarize` to build and notarize in one command. Enter Apple credentials only in Apple's interactive `notarytool` prompt; never store them in the project.
@@ -113,6 +125,7 @@ The source code is available under the [MIT License](LICENSE).
 - `SafariTranslateToolbar/.../*.lproj`: English and Korean strings for the macOS app and native extension
 - `SafariTranslateToolbar/... Extension/Resources/_locales`: English and Korean WebExtension strings
 - `SafariTranslateToolbar/... Extension/Resources/image-covers*.js`: cover translated pictures until hover, only where the button was clicked
+- `SafariTranslateToolbar/... Extension/Resources/inline-code*.js`: offer Safari again the paragraphs it left untranslated around inline code, only where the button was clicked
 - `scripts/source-audit.sh`: checks permissions, privacy boundaries, and localization resources
 - `scripts/release.sh`: creates a signed universal app and DMG
 - `scripts/make-icons.sh`: regenerates app and extension icon PNGs from `Config/app-icon.svg` (needs `rsvg-convert`)

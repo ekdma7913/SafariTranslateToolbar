@@ -1,0 +1,17 @@
+# Safari Translate Toolbar 1.4.0
+
+[KO](RELEASE_NOTES_1.4.0.ko.md) | [EN](RELEASE_NOTES_1.4.0.md)
+
+- Translate paragraphs that Safari leaves in the original language because they mention short pieces of code. Safari drops a whole paragraph when the translation engine alters a `<code>`, `<kbd>`, `<samp>`, or `<var>` element in it; on pages about programming that can be most of the text. After a translation is confirmed, the extension offers each such paragraph to Safari again with a stand-in for the code, then puts the original code back.
+- A paragraph is finished only when every piece of code has come back exactly once. Otherwise it is tried once more with numbered tokens in place of the code, and if that fails too it is put back exactly as it was. Restoring the original page returns every rebuilt paragraph to its original nodes.
+- The same is done on the further pages of a site that Safari goes on translating, when the translation uses a different writing system from the original, as English to Korean does.
+- The hourglass now stays until the page has settled, so the checkmark means the page is done. On further pages of a translated site the icon shows the hourglass and then the checkmark again.
+- No permission is added, and the scripts still run only in the tab whose toolbar button you clicked. They do now read paragraph text, to compare and rearrange it inside the page; none of it is sent to the extension, the app, or any network. One more mark is kept in the tab's session storage for the site, holding `1` or the name of the translation's writing system, such as `Hangul`. The page can read it. See the [privacy notes](PRIVACY.md).
+- These paragraphs fill in a few seconds after the rest of the page. A sentence translated with tokens can have a wrong particle or an awkward order beside the code. Paragraphs that contain a picture, a form control, or another block, code elements that contain other elements, frames, and translations started from Safari's own menu are not handled. Further pages are not handled when the translation uses the same writing system as the original.
+- The toggle, picture covers, and confirmation are unchanged from 1.3.0. Retain macOS 13+ and universal Apple Silicon/Intel binaries. Build 9 is Developer ID signed and Apple notarized.
+
+Nine Swift and fifty-seven JavaScript tests, source audit, signed app/DMG checks, and Gatekeeper passed. Before release, on Korean macOS 27.3 / Safari 27, notarized builds of these scripts were used through the real toolbar button for English to Korean. On a generated local test page, all 58 paragraphs that Safari had left in English were translated. On a public online programming book, the maintainer confirmed by eye a chapter, the next chapter reached through its link, and the hourglass and checkmark on that next page. The 1.4.0 app installed from the DMG was then checked the same way, including restoring the original.
+
+Download the DMG from this release and replace the app in Applications. Existing installations do not auto-update. After updating, restart Safari and turn the extension back on in Safari Settings > Extensions if Safari has turned it off, as it did after the 1.3.0 update.
+
+Other language pairs, pages restored by Back and Forward, Safari versions before 27, Intel hardware, permission denial/reset, multiple profiles, English system UI, and slow/failing translations still need manual checks. See [paragraphs with inline code](TOGGLE.md#paragraphs-with-inline-code) and the [privacy notes](PRIVACY.md).
